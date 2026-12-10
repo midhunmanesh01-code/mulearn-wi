@@ -1,32 +1,20 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import {
-  ArrowDownRight, ArrowRight, ArrowUpRight, ArrowUp, BookOpen, ChevronDown,
-  Code2, ExternalLink, Menu, Network, Shield, X,
+  ArrowDownRight, ArrowRight, ArrowUpRight, ArrowUp, BookOpen, ChevronLeft, ChevronRight,
+  Code2, ExternalLink, Menu, Network, Shield, Sparkles, X,
 } from 'lucide-react'
 import { chn, chnImage, chnImageSet, type ChnEvent } from '@/config/chn'
 
 const years = Object.keys(chn.events) as (keyof typeof chn.events)[]
 
 const interestGroups = [
-  { name: 'Artificial intelligence', short: 'AI', lead: 'Adhi Narayan', icon: Network },
-  { name: 'UI / UX', short: 'DESIGN', lead: 'Al Ameen', icon: BookOpen },
-  { name: 'Cybersecurity', short: 'SECURITY', lead: 'Amal S', icon: Shield },
-  { name: 'Web development', short: 'WEB', lead: 'Abhiram J', icon: Code2 },
+  { name: 'Artificial intelligence', short: 'AI', detail: 'Build with models and learn how to evaluate what they produce.', icon: Network },
+  { name: 'UI / UX', short: 'DESIGN', detail: 'Practise wireframing, prototyping, and giving design feedback.', icon: BookOpen },
+  { name: 'Cybersecurity', short: 'SECURITY', detail: 'Explore security fundamentals and safe hands-on practice.', icon: Shield },
+  { name: 'Web development', short: 'WEB', detail: 'Build for the web and get feedback on real projects.', icon: Code2 },
+  { name: 'Entrepreneurship', short: 'STARTUPS', detail: 'Develop ideas and practise explaining the problem they solve.', icon: Sparkles },
 ]
-
-function Reveal({ children, className = '', delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
-  const reduced = useReducedMotion()
-  return (
-    <motion.div
-      className={className}
-      initial={reduced ? false : { opacity: 0, y: 26 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.14 }}
-      transition={{ duration: 0.72, delay, ease: [0.22, 1, 0.36, 1] }}
-    >{children}</motion.div>
-  )
-}
 
 function Wordmark({ inverse = false }: { inverse?: boolean }) {
   return (
@@ -105,43 +93,49 @@ function Header() {
 }
 function Hero() {
   const reduced = useReducedMotion()
-  const heroImages = [chn.gallery[0], chn.gallery[1], chn.gallery[2]]
   return (
     <section className="hero" id="home">
-      <div className="hero-orbit hero-orbit-one" aria-hidden="true"/><div className="hero-orbit hero-orbit-two" aria-hidden="true"/>
       <div className="hero-inner">
         <div className="hero-copy">
-          <motion.div className="hero-eyebrow" initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .55 }}><span/> A campus community powered by GTech</motion.div>
-          <motion.h1 initial={reduced ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .72, delay: .08, ease: [0.22, 1, 0.36, 1] }}>Welcome to<br/>the <em>µverse.</em></motion.h1>
-          <motion.p className="hero-lead" initial={reduced ? false : { opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .62, delay: .19 }}>A place to explore new ideas, develop skills, and collaborate on projects — together.</motion.p>
-          <motion.div className="hero-actions" initial={reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .58, delay: .29 }}>
-            <a className="button button-lime" href={chn.links.discord} target="_blank" rel="noreferrer">Join the community <ArrowUpRight size={17}/></a>
-            <a className="hero-secondary" href="#about">Get to know us <ArrowDownRight size={16}/></a>
-          </motion.div>
-          <motion.div className="hero-proof" initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .65, duration: .7 }}><div className="proof-avatars">{heroImages.map((image, i) => <img key={image} src={chnImage(image, 64)} alt="µLearn CHN community" loading="lazy" decoding="async" style={{ zIndex: 3 - i }} />)}</div><span><strong>1,090</strong> students enrolled</span></motion.div>
+          <div className="hero-eyebrow"><span/> GTech µLearn · Campus chapter</div>
+          <h1>Learn together.<br/><em>Build at Chengannur.</em></h1>
+          <p className="hero-lead">A student-led community at College of Engineering Chengannur. Find a workshop, learn with peers, and turn what you learn into something you can share.</p>
+          <div className="hero-actions">
+            <a className="button button-lime" href={chn.links.discord} target="_blank" rel="noreferrer">Join CHN on Discord <ArrowUpRight size={17}/></a>
+            <a className="hero-secondary" href="#events">Explore events <ArrowDownRight size={16}/></a>
+          </div>
         </div>
-        <motion.div className="hero-art" initial={reduced ? false : { opacity: 0, scale: .96, x: 20 }} animate={{ opacity: 1, scale: 1, x: 0 }} transition={{ duration: .9, delay: .12, ease: [0.22, 1, 0.36, 1] }}>
-          <div className="hero-photo hero-photo-main"><img src={chnImage(chn.gallery[0], 960)} srcSet={chnImageSet(chn.gallery[0], [480, 720, 960, 1280])} sizes="(max-width: 640px) 72vw, (max-width: 930px) 50vw, 500px" alt="Students gathered at a µLearn CHN community event" fetchPriority="high" decoding="async"/><span className="photo-stamp">CHN<br/>2026</span></div>
-          <div className="hero-photo hero-photo-small"><img src={chnImage(chn.gallery[1], 420)} srcSet={chnImageSet(chn.gallery[1], [240, 420, 640])} sizes="(max-width: 640px) 32vw, 220px" alt="A moment from the µLearn CHN community" loading="lazy" decoding="async"/></div>
-          <div className="hero-caption"><span className="caption-mark">µ</span><span>Learn by doing.<br/><b>Grow by sharing.</b></span></div>
-          <div className="hero-art-note"><span className="note-line"/> LEARN · COLLABORATE · BUILD</div>
+        <motion.div className="hero-showcase" aria-hidden="true" initial={reduced ? false : { y: 12 }} animate={{ y: 0 }} transition={{ duration: .55, ease: [0.22, 1, 0.36, 1] }}>
+          <span className="hero-showcase__index">FROM THE CHN ARCHIVE</span>
+          {['Build a Struct', 'Build with AI', 'Exodia 3.0'].map((title, i) => {
+            const poster = chn.events['2025–26'].find(item => item.title === title)!
+            return <figure key={title} className={`showcase-poster showcase-poster--${i + 1}`}>
+              <img src={chnImage(poster.image, 480)} srcSet={chnImageSet(poster.image, [360,480,720])} sizes="(max-width: 640px) 48vw, 245px" alt="" decoding="async" fetchPriority={i === 1 ? 'high' : undefined}/>
+              <figcaption>{title}</figcaption>
+            </figure>
+          })}
         </motion.div>
       </div>
-      <div className="hero-bottom"><span>01 / 05</span><span className="hero-bottom-line"/><span>SCROLL TO EXPLORE <ArrowDownRight size={12}/></span></div>
     </section>
   )
 }
 
 function Stats() {
-  return <section className="stats-strip" aria-label="µLearn CHN statistics"><div className="stats-inner">{chn.statistics.map((stat, i) => <Reveal key={stat.label} delay={i * .06} className="stat"><span className="stat-value">{stat.value}</span><span className="stat-label">{stat.label}</span></Reveal>)}</div></section>
+  const stats = chn.statistics.filter(stat => stat.label !== 'Interest groups')
+  return <section className="stats-strip" aria-label="Published chapter statistics">
+    <div className="stats-inner">
+      <p className="stats-asof">Published chapter figures <span>Reference snapshot, not live</span></p>
+      {stats.map(stat => <div key={stat.label} className="stat"><span className="stat-value">{stat.value}</span><span className="stat-label">{stat.label}</span></div>)}
+    </div>
+  </section>
 }
 
 function About() {
   return <section className="about-section section-pad" id="about">
-    <Reveal className="section-index"><span>01</span><i/> ABOUT µLEARN CHN</Reveal>
+    <div className="section-index"><span>01</span><i/> ABOUT µLEARN CHN</div>
     <div className="about-layout">
-      <Reveal><h2>Mutual learning.<br/><em>Real momentum.</em></h2></Reveal>
-      <Reveal className="about-copy" delay={.08}><p>{chn.about}</p><a href={chn.links.app} target="_blank" rel="noreferrer" className="arrow-link">Explore µLearn <ArrowUpRight size={16}/></a></Reveal>
+      <div><h2>What we do<br/><em>at CHN.</em></h2></div>
+      <div className="about-copy"><p>We run hands-on workshops and peer-led learning sessions for CEC students. Bring a question, find people learning the same thing, or share a project you’ve built.</p><a href={chn.links.app} target="_blank" rel="noreferrer" className="arrow-link">How µLearn works <ArrowUpRight size={16}/></a></div>
     </div>
     <div className="about-note"><span className="note-label">OUR CAMPUS</span><span>{chn.college}</span><span className="about-note-line"/><span className="note-label">OUR APPROACH</span><span>Peer learning · Mentorship · Hands-on experience</span></div>
   </section>
@@ -150,54 +144,183 @@ function About() {
 function Learning() {
   return <section className="learning-section" id="learning">
     <div className="learning-inner section-pad">
-      <div className="learning-header"><Reveal><div className="section-index section-index-light"><span>02</span><i/> FIND YOUR PEOPLE</div><h2>Explore learning<br/><em>circles.</em></h2></Reveal><Reveal className="learning-intro" delay={.07}><p>An informal mechanism for bringing together learners who are interested in the same topic, across different fields and disciplines.</p><a className="arrow-link arrow-link-light" href={chn.links.learningCircles} target="_blank" rel="noreferrer">Create or join a circle <ArrowUpRight size={16}/></a></Reveal></div>
-      <div className="ig-grid">{interestGroups.map((group, i) => { const Icon = group.icon; return <Reveal key={group.name} delay={i * .06} className="ig-card"><div className="ig-card-top"><span className="ig-icon"><Icon size={19}/></span><span className="ig-code">{group.short}</span></div><h3>{group.name}</h3><div className="ig-bottom"><span>IG Lead</span><b>{group.lead}</b><ArrowUpRight size={15}/></div></Reveal> })}</div>
-      <div className="learning-bottom"><span>Curiosity is the starting point.</span><a href={chn.links.app} target="_blank" rel="noreferrer">Explore the µLearn platform <ArrowRight size={15}/></a></div>
+      <div className="learning-header">
+        <div><div className="section-index section-index-light"><span>02</span><i/> FIND YOUR PEOPLE</div><h2>Explore learning<br/><em>circles.</em></h2></div>
+        <div className="learning-intro"><p>Learning circles are small groups for practising a skill together. Pick a topic and ask CHN on Discord about the groups currently meeting.</p><a className="arrow-link arrow-link-light" href={chn.links.learningCircles} target="_blank" rel="noreferrer">Browse µLearn circles <ArrowUpRight size={16}/></a></div>
+      </div>
+      <div className="ig-grid">{interestGroups.map(group => {const Icon = group.icon; return <article key={group.name} className="ig-card"><div className="ig-card-top"><span className="ig-icon"><Icon size={19}/></span><span className="ig-code">{group.short}</span></div><h3>{group.name}</h3><p>{group.detail}</p></article>})}</div>
+      <div className="learning-bottom"><a href={chn.links.discord} target="_blank" rel="noreferrer">Ask CHN about interest groups <ArrowRight size={17}/></a></div>
     </div>
   </section>
 }
 
+const months = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun']
+function eventOrder(event: ChnEvent) {
+  return 100 * months.indexOf(event.month) + (Number.parseInt(event.date, 10) || 0)
+}
+function displayDate(event: ChnEvent) {
+  return [event.date, event.month].filter(Boolean).join(' ')
+}
+
+function MediaDialog({ title, children, onClose }: { title: string; children: React.ReactNode; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const dialog = ref.current
+    if (dialog && !dialog.open) dialog.showModal()
+    return () => { if (dialog?.open) dialog.close() }
+  }, [])
+  const dismiss = () => { ref.current?.close(); onClose() }
+  return <dialog className="media-dialog" ref={ref} aria-label={title}
+    onCancel={event => {event.preventDefault(); dismiss()}}
+    onClick={event => { if (event.target === event.currentTarget) dismiss() }}>
+    <div className="media-dialog__inner">
+      <button type="button" className="media-close" aria-label="Close preview" onClick={dismiss}><X size={22}/></button>
+      {children}
+    </div>
+  </dialog>
+}
+
+function EventSpotlight({ events, selected, onSelect, onOpen }: {
+  events: ChnEvent[]; selected: number; onSelect: (n: number) => void; onOpen: (event: ChnEvent, trigger: HTMLButtonElement) => void
+}) {
+  const touchStart = useRef<number | null>(null)
+  const current = events[selected]
+  const shift = (direction: number) => onSelect((selected + direction + events.length) % events.length)
+  const selection = events.map((event,i)=>{
+    let offset=(i-selected+events.length)%events.length
+    if(offset>events.length/2) offset-=events.length
+    return {event,i,offset}
+  }).filter(item=>Math.abs(item.offset)<=2)
+  return <div className="event-spotlight" role="region" aria-label="Event spotlight" onKeyDown={e=>{
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();shift(e.key==='ArrowLeft'?-1:1)}
+  }}>
+    <div className="spotlight-eyebrow"><span>CHN EVENT ARCHIVE</span><span aria-live="polite">{String(selected+1).padStart(2,'0')} / {String(events.length).padStart(2,'0')}</span></div>
+    <div className={`spotlight-stage${events.length===1?' spotlight-stage--single':''}`}
+      onTouchStart={e=>{touchStart.current=e.touches[0]?.clientX??null}}
+      onTouchEnd={e=>{const start=touchStart.current;touchStart.current=null;if(start!==null&&Math.abs(start-e.changedTouches[0].clientX)>32)shift(start>e.changedTouches[0].clientX?1:-1)}}>
+      {selection.map(({event,i,offset})=><button type="button" key={event.image} className="spotlight-poster"
+        data-offset={offset} aria-label={offset===0?`View event details: ${event.title}`:`Show event: ${event.title}`} aria-current={offset===0?'true':undefined}
+        onClick={e=> offset===0 ? onOpen(event,e.currentTarget) : onSelect(i)}>
+        <img src={event.image} alt="" loading="lazy" decoding="async"/>
+        <span>{event.title}</span>
+      </button>)}
+    </div>
+    <div className="spotlight-footer">
+      <div className="spotlight-current" aria-live="polite"><p>{displayDate(current)}</p><h3>{current.title}</h3><p>{current.description}</p></div>
+      <div className="spotlight-controls">
+        <button className="spotlight-arrow" type="button" aria-label="Previous event" disabled={events.length===1} onClick={()=>shift(-1)}><ChevronLeft size={23}/></button>
+        <button className="spotlight-arrow" type="button" aria-label="Next event" disabled={events.length===1} onClick={()=>shift(1)}><ChevronRight size={23}/></button>
+        <button type="button" className="spotlight-details" onClick={e=>onOpen(current,e.currentTarget)}>Event details <ArrowUpRight size={16}/></button>
+      </div>
+    </div>
+  </div>
+}
+
 function Events() {
-  const [activeYear, setActiveYear] = useState<keyof typeof chn.events>('2025–26')
-  const events: ChnEvent[] = chn.events[activeYear]
+  const [activeYear, setActiveYear] = useState<keyof typeof chn.events>(years[0])
+  const [showArchive, setShowArchive] = useState(false)
+  const [selected, setSelected] = useState(0)
+  const [event, setEvent] = useState<ChnEvent | null>(null)
+  const launch = useRef<HTMLButtonElement | null>(null)
+  const events = [...chn.events[activeYear]].sort((a, b) => eventOrder(b) - eventOrder(a))
+  const close = () => { setEvent(null); launch.current?.focus() }
   return <section className="events-section section-pad" id="events">
-    <div className="events-heading"><Reveal><div className="section-index"><span>03</span><i/> THINGS WE’VE MADE HAPPEN</div><h2>Our event<br/><em>journey.</em></h2></Reveal><Reveal className="events-aside" delay={.08}><p>Workshops, sprints, and campus-wide gatherings. Browse moments from the CHN community’s past years.</p><a href={chn.links.instagram} target="_blank" rel="noreferrer" className="arrow-link">Follow for new events <ArrowUpRight size={16}/></a></Reveal></div>
-    <div className="archive-bar"><div className="archive-label">EVENT ARCHIVE <ChevronDown size={14}/></div><div className="year-tabs" role="tablist" aria-label="Event archive year">{years.map(year => <button key={year} type="button" role="tab" aria-selected={activeYear === year} className={activeYear === year ? 'active' : ''} onClick={() => setActiveYear(year)}>{year}</button>)}</div><span className="archive-count">{events.length.toString().padStart(2, '0')} EVENTS</span></div>
-    <motion.div className="event-grid" layout>{events.map((event, i) => <EventCard key={`${activeYear}-${event.title}`} event={event} index={i}/>)}</motion.div>
+    <div className="events-heading"><div><div className="section-index"><span>03</span><i/> THINGS WE’VE MADE HAPPEN</div><h2>Workshops<br/><em>and events.</em></h2></div><div className="events-aside"><p>See what students have worked on, from hands-on workshops to Exodia. Find new announcements on Instagram.</p><a href={chn.links.instagram} target="_blank" rel="noreferrer" className="arrow-link">Follow CHN on Instagram <ArrowUpRight size={16}/></a></div></div>
+    <div className="archive-bar"><div className="archive-label">BROWSE BY ACADEMIC YEAR</div><div className="year-tabs" role="group" aria-label="Event archive year">{years.map(year => <button key={year} type="button" aria-pressed={activeYear === year} className={activeYear === year ? 'active' : ''} onClick={() => {setActiveYear(year);setSelected(0);setShowArchive(false)}}>{year}</button>)}</div><span className="archive-count" aria-live="polite">{events.length} {events.length === 1 ? 'EVENT' : 'EVENTS'}</span></div>
+    <EventSpotlight events={events} selected={selected} onSelect={setSelected} onOpen={(item, trigger)=>{launch.current=trigger;setEvent(item)}}/>
+    <div className="event-grid" id="event-results" hidden={!showArchive}>{showArchive && events.map(item => <article className="event-card" key={item.image}>
+      <div className="event-image"><img src={chnImage(item.image, 720)} srcSet={chnImageSet(item.image, [360, 540, 720])} sizes="(max-width: 640px) 86vw, 370px" alt="" loading="lazy" decoding="async"/><span className="event-date">{displayDate(item)}</span></div>
+      <div className="event-info"><h3>{item.title}</h3><p>{item.description}</p><button type="button" className="details-button" onClick={e => {launch.current=e.currentTarget;setEvent(item)}} aria-label={`View event details: ${item.title}`}>View details <ArrowUpRight size={15}/></button></div>
+    </article>)}</div>
+    {events.length > 1 && <button className="archive-toggle" type="button" aria-expanded={showArchive} aria-controls="event-results" onClick={() => setShowArchive(open=>!open)}>{showArchive ? 'Show fewer events' : `View full ${activeYear} archive`} <ArrowRight size={17}/></button>}
+    {event && <MediaDialog title={event.title} onClose={close}><div className="event-dialog">
+      <img src={chnImage(event.image, 900)} alt={`${event.title} event poster`}/>
+      <div><p className="dialog-kicker">{activeYear} archive · {displayDate(event)}</p><h3>{event.title}</h3><p>{event.description}</p></div>
+    </div></MediaDialog>}
   </section>
 }
 
-function EventCard({ event, index }: { event: ChnEvent; index: number }) {
-  return <motion.article className="event-card" layout initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .38, delay: index * .035 }}>
-    <div className="event-image"><img src={chnImage(event.image, 720)} srcSet={chnImageSet(event.image, [360, 540, 720])} sizes="(max-width: 640px) 48vw, (max-width: 930px) 46vw, 370px" alt={`${event.title} event poster`} loading="lazy" decoding="async"/><span className="event-date"><b>{event.date}</b><small>{event.month}</small></span><span className="event-open"><ArrowUpRight size={17}/></span></div>
-    <div className="event-info"><h3>{event.title}</h3><p>{event.description}</p></div>
-  </motion.article>
-}
+const galleryCaptions = ['CHN community group photo', 'Students at a campus workshop', 'Inside a CHN workshop', 'Intro to Figma', 'Learning together in the lab', 'Hands-on learning at CHN', 'Salt Mango Tree session poster']
 
 function Gallery() {
+  const [active, setActive] = useState<number | null>(null)
+  const rail = useRef<HTMLDivElement>(null)
+  const launch = useRef<HTMLButtonElement | null>(null)
+  const count = chn.gallery.length
+  const shift = (direction: number) => { const el = rail.current; if (el) el.scrollBy({left: direction * Math.min(el.clientWidth, 670)}) }
+  const step = (direction: number) => setActive(prev => prev === null ? null : (prev + direction + count) % count)
+  const close = () => {setActive(null); launch.current?.focus()}
+  useEffect(() => {
+    if (active === null) return
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); step(e.key === 'ArrowRight' ? 1 : -1) }
+    }
+    window.addEventListener('keydown',handleKey)
+    return () => window.removeEventListener('keydown',handleKey)
+  }, [active, count])
   return <section className="gallery-section" id="gallery">
-    <div className="gallery-heading section-pad"><Reveal><div className="section-index"><span>04</span><i/> MOMENTS FROM CHN</div><h2>Made of people.<br/><em>Remembered together.</em></h2></Reveal><Reveal className="gallery-aside" delay={.08}><p>Snapshots from the workshops, events, and small moments that make up this community.</p><a href={chn.links.instagram} target="_blank" rel="noreferrer" className="arrow-link">See more on Instagram <ArrowUpRight size={16}/></a></Reveal></div>
-    <div className="gallery-marquee" aria-label="Photos from µLearn CHN events"><div className="gallery-track">{[...chn.gallery, ...chn.gallery].map((image, i) => <figure key={`${image}-${i}`}><img src={chnImage(image, 720)} srcSet={chnImageSet(image, [360, 540, 720])} sizes="(max-width: 640px) 216px, 335px" alt={`µLearn CHN community moment ${i % chn.gallery.length + 1}`} loading="lazy" decoding="async"/></figure>)}</div></div>
+    <div className="gallery-heading section-pad"><div><div className="section-index"><span>04</span><i/> MOMENTS FROM CHN</div><h2>CHN <em>in photos.</em></h2></div><div className="gallery-aside"><p>Photos from chapter workshops, events, and meetups.</p><a href={chn.links.instagram} target="_blank" rel="noreferrer" className="arrow-link">More on Instagram <ArrowUpRight size={16}/></a></div></div>
+    <div className="section-pad gallery-body">
+      <div className="gallery-controls"><span>Browse the gallery</span><div>
+        <button type="button" aria-label="Scroll gallery left" onClick={() => shift(-1)}><ChevronLeft size={21}/></button>
+        <button type="button" aria-label="Scroll gallery right" onClick={() => shift(1)}><ChevronRight size={21}/></button>
+      </div></div>
+      <div className="gallery-rail" ref={rail}>{chn.gallery.map((image,i) => <button type="button" className="gallery-tile" key={image} onClick={e => {launch.current=e.currentTarget;setActive(i)}} aria-label={`Open photo: ${galleryCaptions[i]}`}>
+        <img src={chnImage(image, 540)} srcSet={chnImageSet(image,[360,540,720])} sizes="(max-width: 640px) 76vw, 335px" alt="" loading="lazy" decoding="async"/>
+        <span>{galleryCaptions[i]} <ArrowUpRight size={16}/></span>
+      </button>)}</div>
+    </div>
+    {active !== null && <MediaDialog title="CHN photo gallery" onClose={close}>
+      <div className="gallery-dialog"><img src={chnImage(chn.gallery[active], 1240)} alt={galleryCaptions[active]}/><div className="gallery-dialog__footer"><p aria-live="polite">{active + 1} / {count} · {galleryCaptions[active]}</p><div className="gallery-controls"><div><button type="button" aria-label="Previous photo" onClick={() => step(-1)}><ChevronLeft size={21}/></button><button type="button" aria-label="Next photo" onClick={() => step(1)}><ChevronRight size={21}/></button></div></div></div></div>
+    </MediaDialog>}
   </section>
 }
 
+const teamGroups = [
+  { title: 'Chapter leadership', people: chn.team.filter(person => /^(Lead Enabler|Campus Lead|Campus Co-Lead)$/.test(person.role)) },
+  { title: 'Core team', people: chn.team.filter(person => !/^(Lead Enabler|Campus Lead|Campus Co-Lead|IG Lead)/.test(person.role)) },
+  { title: 'Interest group leads', people: chn.team.filter(person => person.role.startsWith('IG Lead')) },
+]
+
+type ChnPerson = (typeof chn.team)[number]
+
 function Team() {
+  const [person, setPerson] = useState<ChnPerson | null>(null)
+  const launch = useRef<HTMLButtonElement | null>(null)
+  const close = () => {setPerson(null); launch.current?.focus()}
   return <section className="team-section section-pad" id="team">
-    <div className="team-heading"><Reveal><div className="section-index"><span>05</span><i/> THE PEOPLE BEHIND µLEARN</div><h2>Our <em>team.</em></h2></Reveal><Reveal className="team-intro" delay={.07}><p>A student-led community supported by a team that keeps the learning, events, and conversations moving.</p><span>{chn.team.length.toString().padStart(2, '0')} PEOPLE · CHN</span></Reveal></div>
-    <div className="team-grid">{chn.team.map((person, i) => <Reveal key={person.name} delay={(i % 5) * .035} className="person-card"><div className="person-photo"><img src={chnImage(person.image, 160)} srcSet={chnImageSet(person.image, [80, 120, 160])} sizes="43px" alt={person.name} loading="lazy" decoding="async"/></div><div className="person-meta"><b>{person.name}</b><span>{person.role}</span></div><ArrowUpRight className="person-arrow" size={14}/></Reveal>)}</div>
+    <div className="team-heading"><div><div className="section-index"><span>05</span><i/> THE PEOPLE BEHIND µLEARN</div><h2>Meet the <em>ExeCom.</em></h2></div><div className="team-intro"><p>Roster from the published chapter directory. For current role holders, check with CHN on Discord.</p><a className="arrow-link" href={chn.links.discord} target="_blank" rel="noreferrer">Contact the chapter <ArrowUpRight size={16}/></a></div></div>
+    {teamGroups.map((group, i) => <div className="team-group" key={group.title}>
+      <h3>{group.title} <span>{String(group.people.length).padStart(2,'0')}</span></h3>
+      {i === 0 ? <p className="team-browse-note">Tap a badge to open the profile.</p> : null}
+      <ul className={`team-grid badge-rail badge-rail--${i + 1}`}>
+        {group.people.map((member,j) => <li key={member.name} className="person-badge">
+          <button type="button" className="member-badge-card" aria-label={`View profile: ${member.name}`} onClick={e=>{launch.current=e.currentTarget; setPerson(member)}}>
+            <span className="member-badge-id"><span>µLearn CHN</span><span>{String(j+1).padStart(2,'0')}</span></span>
+            <span className="member-badge-photo"><img src={chnImage(member.image, 480)} srcSet={chnImageSet(member.image, [160,320,480])} sizes="(max-width: 640px) 37vw, 205px" alt="" loading="lazy" decoding="async"/></span>
+            <span className="member-badge-meta"><strong>{member.name}</strong><small>{member.role}</small></span>
+            <span className="member-badge-end"><span>CHN / ExeCom</span><ArrowUpRight size={16}/></span>
+          </button>
+        </li>)}
+      </ul>
+    </div>)}
+    {person && <MediaDialog title={person.name} onClose={close}><div className="member-dialog">
+      <img src={chnImage(person.image, 640)} alt={person.name}/>
+      <div><p className="dialog-kicker">CHN / Published directory</p><h3>{person.name}</h3><p>{person.role}</p><a href={chn.links.discord} target="_blank" rel="noreferrer" className="arrow-link">Contact the chapter <ArrowUpRight size={16}/></a></div>
+    </div></MediaDialog>}
   </section>
 }
 
 function Contact() {
   return <section className="contact-section" id="contact"><div className="contact-inner section-pad">
-    <Reveal className="section-index section-index-light"><span>06</span><i/> STAY CLOSE TO THE COMMUNITY</Reveal>
-    <div className="contact-layout"><Reveal><h2>Keep learning<br/><em>with us.</em></h2></Reveal><Reveal className="contact-copy" delay={.07}><p>Join the CHN Discord for campus updates, resources, networking, and community activities.</p><a href={chn.links.discord} target="_blank" rel="noreferrer" className="button button-lime">Join µLearn CHN on Discord <ArrowUpRight size={17}/></a></Reveal></div>
+    <div className="section-index section-index-light"><span>06</span><i/> STAY CLOSE TO THE COMMUNITY</div>
+    <div className="contact-layout"><div><h2>Keep learning<br/><em>with us.</em></h2></div><div className="contact-copy"><p>Join the CHN Discord for campus updates, resources, networking, and community activities.</p><a href={chn.links.discord} target="_blank" rel="noreferrer" className="button button-lime">Join µLearn CHN on Discord <ArrowUpRight size={17}/></a></div></div>
     <div className="contact-links"><span>CONNECT WITH US</span><a href={chn.links.instagram} target="_blank" rel="noreferrer"><span className="social-badge">ig</span> Instagram <ArrowUpRight size={14}/></a><a href={chn.links.linkedin} target="_blank" rel="noreferrer"><span className="social-badge">in</span> LinkedIn <ArrowUpRight size={14}/></a><a href={chn.links.email}><span className="at-icon">@</span> Email <ArrowUpRight size={14}/></a></div>
   </div></section>
 }
 
 function Footer() {
-  return <footer className="footer"><div className="footer-main"><Wordmark/><span>{chn.college}</span><a href="#home" className="back-to-top">Back to top <ArrowUp size={14}/></a></div><div className="footer-bottom"><span>GTech µLearn CHN</span><span>Learning grows when it’s shared.</span><a href={chn.links.app} target="_blank" rel="noreferrer">µLearn platform <ExternalLink size={12}/></a></div></footer>
+  return <footer className="footer"><div className="footer-main"><Wordmark/><span>{chn.college}</span><a href="#home" className="back-to-top">Back to top <ArrowUp size={14}/></a></div><div className="footer-bottom"><span>GTech µLearn CHN</span><nav aria-label="Footer navigation"><a href="#events">Events</a><a href="#gallery">Gallery</a><a href="#team">ExeCom</a></nav><a href={chn.links.app} target="_blank" rel="noreferrer">µLearn platform <ExternalLink size={12}/></a></div></footer>
 }
 
 export default function App() {

@@ -1,93 +1,26 @@
-# µLearn CEC
+# µLearn CHN
 
-The official web platform for the **GTech µLearn Campus Chapter** at **College of Engineering Chengannur (CEC)**.
+Campus chapter website for College of Engineering Chengannur.
 
-µLearn CEC is a peer-to-peer learning community focused on building in public, breaking the traditional syllabus, and earning verifiable karma through public proof of work.
+## Develop locally
 
----
+Use Node.js 20.19+ or 22.12+ (the Vite requirement). From the repository root:
 
-## ⚡ Tech Stack
-
-- **Framework:** React 19 + TypeScript
-- **Bundler:** Vite
-- **Styling:** Tailwind CSS v4
-- **Animation & Motion:** Motion (Framer Motion) + GSAP + Lenis Smooth Scroll
-- **WebGL & Canvas:** OGL (Real-time rings shader on preloader)
-- **Icons:** Lucide React
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Node.js (v18 or higher recommended)
-- npm, pnpm, or yarn
-
-### Installation
-
-```bash
-# Clone the repository
-git clone https://github.com/mulearn-cec/mulearn-cec.git
-
-# Navigate to the project directory
-cd mulearn-cec
-
-# Install dependencies
-npm install
-
-# Start local development server
+```sh
+npm ci
 npm run dev
-```
-
-The application will be accessible at `http://localhost:5173/` (or the port assigned by Vite).
-
-### Build for Production
-
-```bash
+npm run lint
 npm run build
 ```
 
-This generates an optimized production build in the `dist/` directory.
+To clone the repository, use `https://github.com/midhunmanesh01-code/mulearn-wi.git`.
 
----
+## Maintain the site
 
-## 📂 Project Structure
+- Chapter links, event records, photo paths, and the published ExeCom snapshot are in `src/config/chn.ts`. The UI is in `src/App.tsx` and `src/styles/globals.css`.
+- The hero poster stack and ExeCom badge layout use chapter-owned art and portraits, optimized locally in `public/chn-media/`. Source URLs are recorded in `chn-media-sources.json`. No Pinterest assets are bundled.
+- The Events section sorts within academic years (July through June) and shows a swipeable poster spotlight. The same year's events are also available in the expandable archive. Intro to IoT Essentials shows only the month: the poster says July 23, while the source record says July 30. Confirm the day with the chapter before displaying it again.
+- Confirm the current ExeCom term and roster before switching the published list to live contact information. Keep the snapshot wording on undated historical lists. Verify any date-sensitive counts and rank before refreshing the figures banner.
+- Use short gallery captions based on the chapter's confirmed event names and dates. Avoid inferring a date from an upload timestamp.
 
-```
-mulearn-cec/
-├── public/                 # Static assets & favicon
-│   ├── favicon.jpg         # Chapter logo favicon
-│   └── favicon.svg         # Legacy vector icon
-├── src/
-│   ├── components/         # Core UI & interactive modules
-│   │   ├── Navbar.tsx      # Top floating pill navigation
-│   │   ├── Preloader.tsx   # WebGL curtain intro preloader
-│   │   ├── ScrollRail.tsx  # Custom HUD caliper scroll indicator
-│   │   ├── SectionDivider.tsx # Chapter boundaries
-│   │   ├── SplitText.tsx   # Fluid typography wave reveals
-│   │   └── FlickerNumber.tsx # Rolling numeric counters
-│   ├── config/
-│   │   └── content.ts      # Single source of truth for chapter content
-│   ├── styles/
-│   │   └── globals.css     # Tailwind 4 themes, palettes & typography
-│   ├── App.tsx             # Main editorial landing page
-│   └── main.tsx            # Application entry point
-├── package.json
-└── vite.config.ts
-```
-
----
-
-## ✏️ Content Customization
-
-All copy, stats, links, events, and circle descriptions are managed in:
-- `src/config/content.ts`
-
-Update this file to modify chapter statistics, lead names, social links, and upcoming workshops without touching JSX structure.
-
----
-
-## 📜 License
-
-This project is licensed under the MIT License. See the [LICENSE](file:///LICENSE) file for details.
+[MIT License](LICENSE).
