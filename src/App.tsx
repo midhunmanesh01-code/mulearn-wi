@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import {
-  ArrowRight, ArrowUpRight, ArrowUp, Check, ChevronDown, ChevronLeft, ChevronRight,
+  ArrowRight, ArrowUpRight, ArrowUp, ChevronLeft, ChevronRight,
   Menu, Pause, Play, X,
 } from 'lucide-react'
 import { chn, chnImage, chnImageSet, type ChnEvent } from '@/config/chn'
@@ -220,126 +220,135 @@ function About() {
 }
 
 
-function LearningPhoto({ mobile = false }: { mobile?: boolean }) {
+const circleNotes = ['Prompt, test, compare', 'Sketch, prototype, review', 'Learn security fundamentals', 'Build, test, iterate', 'Define the problem']
+
+function CircleSketch({ index }: { index: number }) {
+  const sketches = [
+    <><circle cx="165" cy="69" r="22"/><circle cx="300" cy="48" r="15"/><circle cx="300" cy="95" r="15"/><path d="M187 68h39l33-20h26m-59 20 33 27h26"/></>,
+    <><path d="M129 34h129v77H129z" fill="#3e2b56" transform="rotate(-7 190 72)"/><rect x="170" y="24" width="156" height="96" rx="6" fill="#36244d"/><path d="M170 41h156m-114 0v79m-30-68h16m-16 11h16m-16 11h16"/><rect x="224" y="53" width="88" height="34" rx="2" fill="#4a3661"/><path d="m225 85 26-19 16 10 15-9 29 19m-88 12h72m-72 9h46"/><circle cx="182" cy="33" r="1" /><circle cx="188" cy="33" r="1"/><circle cx="194" cy="33" r="1"/><path d="m322 101 19 10-9 2-3 8z" fill="#d8ed86" stroke="#d8ed86"/></>,
+    <><path d="M230 27 281 45v24q-6 35-51 52-45-17-51-52V45z"/><path d="m209 73 15 13 28-29"/><circle cx="230" cy="72" r="61" stroke-dasharray="2 7"/></>,
+    <><rect x="139" y="28" width="183" height="89" rx="6"/><path d="M139 47h183m-118 15-15 12 15 12m52-24 15 12-15 12m-18-28-14 32"/></>,
+    <><path d="M140 34h180v77H140zM200 34v77m60-77v77M140 63h180m-180 23h180"/><rect x="208" y="69" width="44" height="11" rx="1" fill="#d8ed86" stroke="none"/></>
+  ]
+
   return (
-    <figure className={`chapter-learning__figure chapter-learning__figure--${mobile ? 'mobile' : 'desktop'}`}>
-      <img src={chn.gallery[4]} alt="Students working together in a CHN computer lab." width={1200} height={900} loading="lazy" decoding="async"/>
-      <figcaption className="chapter-learning__caption chapter-learning__inset">
-        <span>Students at a CHN workshop</span>
-        <a href="#gallery">Chapter gallery <ArrowUpRight size={14} aria-hidden="true"/></a>
-      </figcaption>
-    </figure>
+    <svg className="chapter-learning__sketch" viewBox="0 0 475 146" aria-hidden="true">
+      <g stroke="#cdb9e4" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" fill="none">
+        {sketches[index]}
+      </g>
+    </svg>
+  )
+}
+
+function CircleDiscordLink() {
+  return (
+    <a className="chapter-learning__join" href={chn.links.discord} target="_blank" rel="noreferrer">
+      Ask CHN on Discord <ArrowUpRight size={15} aria-hidden="true" />
+    </a>
   )
 }
 
 function Learning() {
-  const [activeCircle, setActiveCircle] = useState('DESIGN')
-  const [pickerOpen, setPickerOpen] = useState(false)
-  const pickerRef = useRef<HTMLDivElement>(null)
-  const triggerRef = useRef<HTMLButtonElement>(null)
-  const circle = interestGroups.find(group => group.short === activeCircle) ?? interestGroups[0]
-
-  useEffect(() => {
-    if (!pickerOpen) return
-    const closeOutside = (event: PointerEvent) => {
-      if (event.target instanceof Node && !pickerRef.current?.contains(event.target)) setPickerOpen(false)
-    }
-    const desktop = window.matchMedia('(min-width: 761px)')
-    const closeOnDesktop = () => { if (desktop.matches) setPickerOpen(false) }
-    document.addEventListener('pointerdown', closeOutside)
-    desktop.addEventListener('change', closeOnDesktop)
-    return () => {
-      document.removeEventListener('pointerdown', closeOutside)
-      desktop.removeEventListener('change', closeOnDesktop)
-    }
-  }, [pickerOpen])
+  const [active, setActive] = useState(1)
+  const [expanded, setExpanded] = useState(true)
+  const number = (index: number) => String(index + 1).padStart(2, '0')
 
   return (
     <section className="chapter-learning" id="learning" aria-labelledby="chapter-learning-title">
-      <div className="chapter-learning__heading chapter-learning__inset">
-        <div>
-          <p className="chapter-learning__kicker">02 <span aria-hidden="true">/</span> μLearn CHN</p>
-          <h2 id="chapter-learning-title">Learning circles</h2>
+      <div className="chapter-learning__inset">
+        <p className="chapter-learning__kicker">
+          <span>02</span><span className="chapter-learning__rule" aria-hidden="true" /> μLearn CHN / Learning
+        </p>
+        <div className="chapter-learning__heading">
+          <h2 id="chapter-learning-title">Learning <em>circles</em></h2>
+          <p>Pick a skill you want to practise with other students at CHN.</p>
         </div>
-        <p>Practise a skill with other students at CHN. Pick a circle to see what you’ll work on.</p>
-      </div>
-      <LearningPhoto />
-      <div className="chapter-learning__controls chapter-learning__inset">
-        <div className="chapter-learning__tabs" role="group" aria-label="Choose a learning circle">
-          {interestGroups.map(group => (
-            <button
-              type="button"
-              key={group.short}
-              aria-pressed={group.short === circle.short}
-              aria-controls="chapter-learning-details"
-              onClick={() => setActiveCircle(group.short)}
-            >
-              {group.name}
-            </button>
-          ))}
-        </div>
-        <div
-          className="chapter-learning__picker"
-          ref={pickerRef}
-          onBlur={event => {
-            if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setPickerOpen(false)
-          }}
-          onKeyDown={event => {
-            if (event.key !== 'Escape' || !pickerOpen) return
-            event.preventDefault()
-            setPickerOpen(false)
-            triggerRef.current?.focus()
-          }}
-        >
-          <span id="chapter-learning-picker-label" className="chapter-learning__picker-label">Choose a circle</span>
-          <button
-            type="button"
-            className="chapter-learning__picker-trigger"
-            ref={triggerRef}
-            aria-expanded={pickerOpen}
-            aria-controls="chapter-learning-picker-options"
-            aria-labelledby="chapter-learning-picker-label chapter-learning-picker-value"
-            onClick={() => setPickerOpen(open => !open)}
-          >
-            <span id="chapter-learning-picker-value">{circle.name}</span>
-            <ChevronDown size={19} aria-hidden="true"/>
-          </button>
-          <div
-            id="chapter-learning-picker-options"
-            className="chapter-learning__picker-options"
-            role="group"
-            aria-labelledby="chapter-learning-picker-label"
-            hidden={!pickerOpen}
-          >
-            {interestGroups.map(group => (
-              <button
-                type="button"
+
+        <div className="chapter-learning__directory">
+          <div>
+            <p className="chapter-learning__label" id="chapter-learning-list-label">Choose a circle</p>
+
+            <div className="chapter-learning__desktop-options" role="group" aria-labelledby="chapter-learning-list-label">
+              {interestGroups.map((group, index) => (
+                <button
+                  className="chapter-learning__option"
+                  key={group.short}
+                  type="button"
+                  aria-pressed={active === index}
+                  aria-controls={`chapter-learning-desktop-${group.short}`}
+                  onClick={() => { setActive(index); setExpanded(true) }}
+                >
+                  <span className="chapter-learning__number" aria-hidden="true">{number(index)}</span>
+                  <span>{group.name}</span>
+                  <ArrowRight className="chapter-learning__arrow" size={17} aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+
+            <div className="chapter-learning__mobile-options" role="group" aria-labelledby="chapter-learning-list-label">
+              {interestGroups.map((group, index) => {
+                const isOpen = expanded && active === index
+                const optionId = `chapter-learning-mobile-option-${group.short}`
+                const detailsId = `chapter-learning-mobile-${group.short}`
+                return (
+                  <div className="chapter-learning__entry" key={group.short}>
+                    <button
+                      className="chapter-learning__option"
+                      type="button"
+                      id={optionId}
+                      aria-controls={detailsId}
+                      aria-expanded={isOpen}
+                      onClick={() => { setExpanded(!isOpen); setActive(index) }}
+                    >
+                      <span className="chapter-learning__number" aria-hidden="true">{number(index)}</span>
+                      <span>{group.name}</span>
+                      <span className="chapter-learning__toggle" aria-hidden="true" />
+                    </button>
+                    <div
+                      className="chapter-learning__fold"
+                      id={detailsId}
+                      role="region"
+                      aria-labelledby={optionId}
+                      data-open={isOpen}
+                      inert={!isOpen}
+                    >
+                      <div className="chapter-learning__fold-clip">
+                        <div className="chapter-learning__fold-body">
+                          <p>{group.detail}</p>
+                          <CircleSketch index={index} />
+                          <CircleDiscordLink />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+
+          <div className="chapter-learning__preview">
+            <span className="sr-only" aria-live="polite">{interestGroups[active].name}: {interestGroups[active].detail}</span>
+            {interestGroups.map((group, index) => (
+              <div
+                className="chapter-learning__preview-layer"
+                id={`chapter-learning-desktop-${group.short}`}
                 key={group.short}
-                aria-pressed={group.short === circle.short}
-                aria-controls="chapter-learning-details"
-                onClick={() => {
-                  setActiveCircle(group.short)
-                  setPickerOpen(false)
-                  triggerRef.current?.focus()
-                }}
+                data-active={active === index}
+                inert={active !== index}
               >
-                <span>{group.name}</span>
-                {group.short === circle.short && <Check size={17} aria-hidden="true"/>}
-              </button>
+                <p className="chapter-learning__panel-index" aria-hidden="true">Circle {number(index)} / {String(interestGroups.length).padStart(2, '0')}</p>
+                <h3>{group.name}</h3>
+                <p className="chapter-learning__description">{group.detail}</p>
+                <CircleSketch index={index} />
+                <div className="chapter-learning__panel-footer">
+                  <span>{circleNotes[index]}</span>
+                  <CircleDiscordLink />
+                </div>
+              </div>
             ))}
           </div>
         </div>
-        <div className="chapter-learning__details" id="chapter-learning-details">
-          <div aria-live="polite" aria-atomic="true">
-            <h3>{circle.name}</h3>
-            <p>{circle.detail}</p>
-          </div>
-          <a href={chn.links.discord} target="_blank" rel="noreferrer">
-            Ask CHN on Discord <ArrowUpRight size={15} aria-hidden="true"/>
-          </a>
-        </div>
       </div>
-      <LearningPhoto mobile />
     </section>
   )
 }
