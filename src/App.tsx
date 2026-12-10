@@ -497,32 +497,41 @@ function Gallery() {
   const reduced = useReducedMotion()
   const onScreen = useOnScreen(rail)
   const [paused, setPaused] = useState(false)
-  const [held, setHeld] = useState(false)
+  const held = useRef(false)
+  const resumeAfter = useRef(0)
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
   useEffect(() => {
     const el=rail.current
     const duplicate=firstCopy.current
-    if(!el||!duplicate||!onScreen||reduced||paused||held||hovered||focused||active!==null)return
-    let frame=0, last=0, position=el.scrollLeft
+    if(!el||!duplicate||!onScreen||reduced||paused||hovered||focused||active!==null)return
+    let frame=0, last=0, position=el.scrollLeft, lastScroll=position
     const tick=(time:number)=>{
-      if(last&&!document.hidden){
+      const scroll = el.scrollLeft
+      // Wait for touch momentum, a trackpad gesture, or a manual scroll to settle.
+      if (scroll !== lastScroll) resumeAfter.current = time + 240
+      if(last&&!held.current&&time>=resumeAfter.current&&!document.hidden){
         const end=duplicate.offsetLeft
         position += Math.min(time-last,40)*.035
         if(end>0&&position>=end)position%=end
         el.scrollLeft=position
-      }
+      } else position=scroll
+      lastScroll=el.scrollLeft
       last=time
       frame=requestAnimationFrame(tick)
     }
     frame=requestAnimationFrame(tick)
     return ()=>cancelAnimationFrame(frame)
-  },[active,focused,held,hovered,onScreen,paused,reduced])
+  },[active,focused,hovered,onScreen,paused,reduced])
   const launch = useRef<HTMLButtonElement | null>(null)
   const count = galleryPhotos.length
-  const shift = (direction: number) => { const el = rail.current; if (el) {setPaused(true); el.scrollBy({left: direction * Math.min(el.clientWidth*.82, 450), behavior: reduced ? 'auto' : 'smooth'})} }
+  const shift = (direction: number) => {
+    resumeAfter.current = performance.now() + 400
+    const el = rail.current
+    if (el) el.scrollBy({left: direction * Math.min(el.clientWidth*.82, 450), behavior: reduced ? 'instant' : 'smooth'})
+  }
   const step = (direction: number) => setActive(prev => prev === null ? null : (prev + direction + count) % count)
-  const close = () => {setActive(null); launch.current?.focus()}
+  const close = () => {setActive(null); launch.current?.focus({preventScroll:true})}
   useEffect(() => {
     if (active === null) return
     const handleKey = (e: KeyboardEvent) => {
@@ -542,8 +551,13 @@ function Gallery() {
     </div>
     <div className="gallery-rail gallery-strip" ref={rail}
       onPointerEnter={e=>{if(e.pointerType==='mouse')setHovered(true)}} onPointerLeave={()=>setHovered(false)}
-      onTouchStart={()=>setHeld(true)} onTouchEnd={()=>{setPaused(true);setHeld(false)}} onTouchCancel={()=>setHeld(false)}
-      onFocus={()=>setFocused(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocused(false)}}>
+      onPointerDown={()=>setFocused(false)}
+      onTouchStart={()=>{held.current=true}}
+      onTouchEnd={e=>{held.current=e.touches.length>0;resumeAfter.current=performance.now()+240}}
+      onTouchCancel={e=>{held.current=e.touches.length>0;resumeAfter.current=performance.now()+240}}
+      onWheel={e=>{if(e.deltaX||e.shiftKey)resumeAfter.current=performance.now()+240}}
+      onFocus={e=>setFocused(e.target.matches(':focus-visible'))}
+      onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocused(false)}}>
       {[...galleryPhotos,...galleryPhotos].map(({image,caption},index) => {
         const i=index%count, duplicate=index>=count
         return <button type="button" className={`gallery-tile gallery-tile--${i%2===0?'wide':'narrow'}`} key={index} ref={index===count?firstCopy:undefined}

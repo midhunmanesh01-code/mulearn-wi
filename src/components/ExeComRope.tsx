@@ -62,9 +62,12 @@ export function ExeComRope({ title, id, people, direction, paused, reduced, onOp
     const el = rail.current
     const list = primary.current
     if (!el || !list || !loops || !visible || paused || hovered || focused) return
-    let prev = 0, frame = 0, position = el.scrollLeft
+    let prev = 0, frame = 0, position = el.scrollLeft, lastScroll = position
     const velocity = direction === 'right' ? -.032 : .037
     const tick = (now: number) => {
+      const scroll = el.scrollLeft
+      // Native swipe and trackpad momentum must finish before autoplay takes over.
+      if (scroll !== lastScroll) resumeAfter.current = now + 240
       if (prev && !touching.current && now >= resumeAfter.current && !document.hidden) {
         const cycle = list.offsetLeft
         if (cycle > 0) {
@@ -74,7 +77,8 @@ export function ExeComRope({ title, id, people, direction, paused, reduced, onOp
           if (position >= cycle * 2) position -= cycle
           el.scrollLeft = position
         }
-      } else position = el.scrollLeft
+      } else position = scroll
+      lastScroll = el.scrollLeft
       prev = now
       frame = window.requestAnimationFrame(tick)
     }
@@ -99,8 +103,11 @@ export function ExeComRope({ title, id, people, direction, paused, reduced, onOp
         role="region" aria-labelledby={id} tabIndex={overflow ? 0 : undefined}
         onPointerEnter={e => { if (e.pointerType === 'mouse') setHovered(true) }}
         onPointerLeave={() => setHovered(false)}
-        onFocus={() => {
-          setFocused(true)
+        onPointerDown={() => setFocused(false)}
+        onFocus={e => {
+          const keyboardFocus = e.target.matches(':focus-visible')
+          setFocused(keyboardFocus)
+          if (!keyboardFocus) return
           // Keep the real list in front of keyboard users, even after a visual loop.
           const el = rail.current, list = primary.current
           if (loops && el && list && document.activeElement === el) {
@@ -110,9 +117,9 @@ export function ExeComRope({ title, id, people, direction, paused, reduced, onOp
         }}
         onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false) }}
         onTouchStart={() => { touching.current = true }}
-        onTouchEnd={() => { touching.current = false; resumeAfter.current = performance.now() + 4500 }}
-        onTouchCancel={() => { touching.current = false; resumeAfter.current = performance.now() + 4500 }}
-        onWheel={e => { if (e.deltaX || e.shiftKey) resumeAfter.current = performance.now() + 4500 }}
+        onTouchEnd={e => { touching.current = e.touches.length > 0; resumeAfter.current = performance.now() + 240 }}
+        onTouchCancel={e => { touching.current = e.touches.length > 0; resumeAfter.current = performance.now() + 240 }}
+        onWheel={e => { if (e.deltaX || e.shiftKey) resumeAfter.current = performance.now() + 240 }}
         onKeyDown={e => {
           if (!overflow || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return
           e.preventDefault()
