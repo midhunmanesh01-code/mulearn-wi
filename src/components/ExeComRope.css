@@ -1,0 +1,77 @@
+.team-section .exe-rope-group { margin: 20px 0 0; }
+.team-section .exe-rope-group h3 { display:flex; align-items:baseline; gap:9px; color:#392b45; font-size:15px; line-height:1.35; letter-spacing:-.015em; margin:0 0 7px; }
+.exe-rope-group h3 span { color:#705880; font:400 11px/1.2 'DM Mono',monospace; }
+.exe-rope { position:relative; min-width:0; }
+.exe-rope__line { position:absolute; z-index:2; top:0; left:0; width:100%; height:17px; overflow:visible; pointer-events:none; }
+.exe-rope__line path { fill:none; stroke:#887093; stroke-width:1.4; vector-effect:non-scaling-stroke; }
+.exe-rope__line circle { fill:var(--paper); stroke:#887093; stroke-width:1.1; vector-effect:non-scaling-stroke; }
+.exe-rope__rail { position:relative; overflow-x:auto; overflow-y:hidden; max-width:100%; padding:1px 0 6px; scrollbar-width:none; overscroll-behavior-x:contain; }
+.exe-rope__rail::-webkit-scrollbar { display:none; }
+.exe-rope__rail--fit { display:flex; justify-content:center; }
+.exe-rope__track { position:relative; display:flex; width:max-content; --rope-gap:15px; --badge-width:clamp(159px,18vw,226px); }
+.exe-rope__copy { display:flex; gap:var(--rope-gap); flex:0 0 auto; list-style:none; margin:0; padding:0 var(--rope-gap) 0 0; }
+.exe-rope__hanger { position:relative; flex:0 0 var(--badge-width); width:var(--badge-width); padding-top:27px; }
+.exe-rope__hanger::before { content:''; position:absolute; z-index:1; top:7px; left:calc(50% - 3px); width:6px; height:22px; border:1px solid #9b83ad; border-radius:5px; background:linear-gradient(90deg,#e9ddea,#fffafa); pointer-events:none; }
+.exe-rope__badge { display:grid; grid-template-rows:auto auto auto 1fr; gap:4px; width:100%; height:100%; padding:8px; border:1px solid #ded0e4; border-radius:9px; box-shadow:0 2px 5px #34205213; background:#fffdfd; color:#291f33; text-align:left; cursor:pointer; transform-origin:50% 0; transition:border-color .2s, box-shadow .2s; }
+.exe-rope__hanger:nth-child(4n+1) .exe-rope__badge { transform:rotate(-1.5deg); }
+.exe-rope__hanger:nth-child(4n+3) .exe-rope__badge { transform:rotate(1.3deg); }
+.exe-rope__badge:hover { border-color:#a784c2; box-shadow:0 4px 9px #34205220; }
+.exe-rope__badge:focus-visible,.exe-rope__rail:focus-visible,.exe-rope-pause:focus-visible { outline:2px solid #6c4799; outline-offset:-2px; }
+.exe-rope__serial { display:flex; justify-content:space-between; gap:5px; color:#634b72; font:400 9px/1.25 'DM Mono',monospace; letter-spacing:.035em; text-transform:uppercase; }
+.exe-rope__badge img { display:block; width:100%; height:clamp(133px,13.4vw,170px); object-fit:cover; border-radius:5px; background:#eee8ed; margin:3px 0; }
+.exe-rope__badge strong { font:750 14px/1.2 'Manrope',sans-serif; overflow-wrap:anywhere; }
+.exe-rope__role { color:#695974; font:500 12px/1.3 'Manrope',sans-serif; overflow-wrap:anywhere; }
+.exe-rope-pause { display:inline-flex; align-items:center; min-height:44px; margin-top:2px; padding:0 10px; border:1px solid #d6c4e0; border-radius:5px; background:transparent; color:#57386c; font-size:12px; cursor:pointer; }
+.exe-rope-pause:hover { background:#f0e8f4; }
+@media(max-width:719px) {
+  .team-section .exe-rope-group { margin-top:15px; }
+  .exe-rope__track { --badge-width:clamp(114px,39vw,163px); --rope-gap:10px; }
+  .exe-rope__badge { padding:7px; }
+  .exe-rope__badge img { height:clamp(105px,32vw,139px); }
+  .exe-rope__badge strong { font-size:13px; }
+  .exe-rope__role { font-size:11px; }
+}
+@media(prefers-reduced-motion:reduce) { .exe-rope__badge { transition:none; } }
+.team-section:has(.exe-rope-heading) { padding-block:clamp(34px,5vw,72px); }
+.exe-rope-heading h2 { margin:8px 0 0; font-size:clamp(31px,4.6vw,58px); line-height:1.07; letter-spacing:-.055em; }
+.exe-rope-heading .team-intro p { font-size:13px; }
+.exe-rope-actions { display:flex; flex-wrap:wrap; align-items:center; gap:4px 11px; }
+.exe-rope-actions .arrow-link { margin-top:0; }
+@media(max-width:719px) {
+  .exe-rope-heading { gap:7px; }
+  .exe-rope-heading .team-intro { padding-bottom:0; }
+}
+
+/* Fade only rails that scroll; centered cards and keyboard focus stay crisp. */
+.exe-rope__rail:not(.exe-rope__rail--fit) {
+  --rope-edge:clamp(22px,4.6vw,60px);
+  padding-bottom:12px;
+  mask-image:linear-gradient(to right, transparent, black var(--rope-edge), black calc(100% - var(--rope-edge)), transparent);
+}
+.exe-rope__rail:focus-within { mask-image:none; }
+.exe-rope-pause {
+  justify-content:center;
+  min-width:44px;
+  padding:0;
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .exe-rope__hanger { --rest-angle:0deg; --swing-angle:2.5deg; }
+  .exe-rope__hanger:nth-child(4n+1) { --rest-angle:-1.5deg; }
+  .exe-rope__hanger:nth-child(4n+3) { --rest-angle:1.3deg; --swing-angle:-2.5deg; }
+  .exe-rope .exe-rope__hanger .exe-rope__badge {
+    transform:rotate(var(--rest-angle));
+    transition:transform .36s cubic-bezier(.2,.8,.28,1.18), border-color .2s, box-shadow .25s;
+  }
+  .exe-rope__hanger:hover { z-index:2; }
+  .exe-rope .exe-rope__hanger:hover .exe-rope__badge {
+    transform:rotate(calc(var(--rest-angle) + var(--swing-angle))) scale(1.025);
+    animation:exe-rope-swing .53s ease-out;
+    box-shadow:0 9px 22px #34205225;
+  }
+}
+@keyframes exe-rope-swing {
+  0% { transform:rotate(var(--rest-angle)) scale(1); }
+  43% { transform:rotate(calc(var(--rest-angle) + var(--swing-angle) * 1.55)) scale(1.025); }
+  72% { transform:rotate(calc(var(--rest-angle) + var(--swing-angle) * .65)) scale(1.025); }
+  100% { transform:rotate(calc(var(--rest-angle) + var(--swing-angle))) scale(1.025); }
+}

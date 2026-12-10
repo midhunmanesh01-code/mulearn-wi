@@ -5,6 +5,7 @@ import {
   Code2, Menu, Network, Pause, Play, Shield, Sparkles, X,
 } from 'lucide-react'
 import { chn, chnImage, chnImageSet, type ChnEvent } from '@/config/chn'
+import { ExeComRope, type ChnPerson } from '@/components/ExeComRope'
 
 const years = Object.keys(chn.events) as (keyof typeof chn.events)[]
 
@@ -355,28 +356,26 @@ const teamGroups = [
   { title: 'Interest group leads', people: chn.team.filter(person => person.role.startsWith('IG Lead')) },
 ]
 
-type ChnPerson = (typeof chn.team)[number]
-
 function Team() {
   const [person, setPerson] = useState<ChnPerson | null>(null)
+  const [paused, setPaused] = useState(false)
+  const reduced = useReducedMotion()
   const launch = useRef<HTMLButtonElement | null>(null)
-  const close = () => {setPerson(null); launch.current?.focus()}
+  const close = () => {setPerson(null); launch.current?.focus({preventScroll:true})}
   return <section className="team-section section-pad" id="team">
-    <div className="team-heading"><div><div className="section-index"><span>05</span><i/> THE PEOPLE BEHIND µLEARN</div><h2>Meet the <em>ExeCom.</em></h2></div><div className="team-intro"><p>Roster from the published chapter directory. For current role holders, check with CHN on Discord.</p><a className="arrow-link" href={chn.links.discord} target="_blank" rel="noreferrer">Contact the chapter <ArrowUpRight size={16}/></a></div></div>
-    {teamGroups.map((group, i) => <div className="team-group" key={group.title}>
-      <h3>{group.title} <span>{String(group.people.length).padStart(2,'0')}</span></h3>
-      {i === 0 ? <p className="team-browse-note">Tap a badge to open the profile.</p> : null}
-      <ul className={`team-grid badge-rail badge-rail--${i + 1}`}>
-        {group.people.map((member,j) => <li key={member.name} className="person-badge">
-          <button type="button" className="member-badge-card" aria-label={`View profile: ${member.name}`} onClick={e=>{launch.current=e.currentTarget; setPerson(member)}}>
-            <span className="member-badge-id"><span>µLearn CHN</span><span>{String(j+1).padStart(2,'0')}</span></span>
-            <span className="member-badge-photo"><img src={chnImage(member.image, 480)} srcSet={chnImageSet(member.image, [160,320,480])} sizes="(max-width: 640px) 37vw, 205px" alt="" loading="lazy" decoding="async"/></span>
-            <span className="member-badge-meta"><strong>{member.name}</strong><small>{member.role}</small></span>
-            <span className="member-badge-end"><span>CHN / ExeCom</span><ArrowUpRight size={16}/></span>
-          </button>
-        </li>)}
-      </ul>
-    </div>)}
+    <div className="team-heading exe-rope-heading">
+      <div><div className="section-index"><span>05</span><i/> THE PEOPLE BEHIND µLEARN</div><h2>Meet the <em>ExeCom.</em></h2></div>
+      <div className="team-intro"><p>From the published CHN directory.</p><div className="exe-rope-actions">
+        <a className="arrow-link" href={chn.links.discord} target="_blank" rel="noreferrer">Contact the chapter</a>
+        {!reduced && <button type="button" className="exe-rope-pause" aria-label={paused ? 'Resume ExeCom slideshow' : 'Pause ExeCom slideshow'} onClick={() => setPaused(value => !value)}>
+          {paused ? <Play size={15} aria-hidden="true"/> : <Pause size={15} aria-hidden="true"/>}
+        </button>}
+      </div></div>
+    </div>
+    {teamGroups.map((group, i) => <ExeComRope key={group.title} id={`execom-group-${i}`}
+      title={group.title} people={group.people} direction={i === 1 ? 'right' : 'left'}
+      paused={paused || person !== null} reduced={!!reduced}
+      onOpen={(member, trigger) => {launch.current=trigger; setPerson(member)}} />)}
     {person && <MediaDialog title={person.name} onClose={close}><div className="member-dialog">
       <img src={chnImage(person.image, 640)} alt={person.name}/>
       <div><p className="dialog-kicker">CHN / Published directory</p><h3>{person.name}</h3><p>{person.role}</p><a href={chn.links.discord} target="_blank" rel="noreferrer" className="arrow-link">Contact the chapter <ArrowUpRight size={16}/></a></div>
