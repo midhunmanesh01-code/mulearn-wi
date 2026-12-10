@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import {
   ArrowRight, ArrowUpRight, ArrowUp, Check, ChevronDown, ChevronLeft, ChevronRight,
@@ -35,10 +35,33 @@ function Header() {
   const [compact, setCompact] = useState(() => window.scrollY > 88)
   const [activeHref, setActiveHref] = useState(() => chapterNav.find(item => item.href === window.location.hash)?.href ?? '#home')
   const reduceMotion = useReducedMotion()
+  const pendingTarget = useRef<{ top: number; until: number } | null>(null)
+  const scrollToChapterSection = useCallback((href: string, behavior: ScrollBehavior) => {
+    const target = document.getElementById(href.slice(1))
+    if (!target) return false
+    const root = document.documentElement
+    const padding = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0
+    const maxScroll = Math.max(0, root.scrollHeight - window.innerHeight)
+    const top = href === '#home' ? 0 : Math.min(maxScroll, Math.max(0, window.scrollY + target.getBoundingClientRect().top - padding))
+    pendingTarget.current = behavior === 'smooth' && Math.abs(window.scrollY - top) > 2
+      ? { top, until: performance.now() + 1800 }
+      : null
+    setActiveHref(href)
+    window.scrollTo({ top, behavior })
+    return true
+  }, [])
 
+  const followChapterLink = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+    const href = event.currentTarget.hash
+    if (!scrollToChapterSection(href, reduceMotion ? 'instant' : 'smooth')) return
+    event.preventDefault()
+    if (window.location.hash !== href) window.history.pushState(null, '', href)
+    setMenuOpen(false)
+  }
 
   useEffect(() => {
-    const updateCompact = () => setCompact(wasCompact => window.scrollY > (wasCompact ? 56 : 88))
+    const updateCompact = () => setCompact(wasCompact => window.scrollY > (wasCompact ? 80 : 88))
     window.addEventListener('scroll', updateCompact, { passive: true })
     return () => window.removeEventListener('scroll', updateCompact)
   }, [])
@@ -49,53 +72,64 @@ function Header() {
     return () => window.removeEventListener('keydown', closeOnEscape)
   }, [menuOpen])
   useEffect(() => {
-    let pendingScroll = 0
+    let frame = 0
     const syncVisibleSection = () => {
-      if (window.scrollY < 24) {
-        setActiveHref('#home')
-        return
-      }
-      const navHeight = document.querySelector('.navbar')?.getBoundingClientRect().bottom ?? 80
-      const readingLine = Math.max(navHeight + 28, window.innerHeight * .28)
+      frame = 0
+      const pending = pendingTarget.current
+      if (pending && Math.abs(window.scrollY - pending.top) > 3 && performance.now() < pending.until) return
+      pendingTarget.current = null
+      const navBottom = document.querySelector('.navbar')?.getBoundingClientRect().bottom ?? 80
+      const readingLine = Math.max(navBottom + 20, Math.min(150, window.innerHeight * .23))
       let active = '#home'
-      for (const item of chapterNav) {
+      for (const item of chapterNav.slice(1)) {
         const section = document.getElementById(item.href.slice(1))
         if (section && section.getBoundingClientRect().top <= readingLine) active = item.href
       }
       setActiveHref(active)
     }
-    const onScroll = () => {
-      window.clearTimeout(pendingScroll)
-      pendingScroll = window.setTimeout(syncVisibleSection, 115)
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(syncVisibleSection)
     }
-    const syncHash = () => {
-      const target = chapterNav.find(item => item.href === window.location.hash)
-      if (target) setActiveHref(target.href)
-      else onScroll()
+    const interrupt = () => {
+      pendingTarget.current = null
+      schedule()
     }
-    window.addEventListener('hashchange', syncHash)
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
+    const syncHistory = () => {
+      const href = window.location.hash || '#home'
+      if (chapterNav.some(item => item.href === href)) scrollToChapterSection(href, 'instant')
+      else schedule()
+    }
+    // A direct hash still has a stable target before the sticky hero starts.
+    if (window.location.hash) syncHistory()
+    else schedule()
+    window.addEventListener('popstate', syncHistory)
+    window.addEventListener('hashchange', syncHistory)
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    window.addEventListener('wheel', interrupt, { passive: true })
+    window.addEventListener('touchstart', interrupt, { passive: true })
     return () => {
-      window.clearTimeout(pendingScroll)
-      window.removeEventListener('hashchange', syncHash)
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
+      window.cancelAnimationFrame(frame)
+      window.removeEventListener('popstate', syncHistory)
+      window.removeEventListener('hashchange', syncHistory)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      window.removeEventListener('wheel', interrupt)
+      window.removeEventListener('touchstart', interrupt)
     }
-  }, [])
+  }, [scrollToChapterSection])
   const closeMenu = () => setMenuOpen(false)
 
   return (
-    <>
       <header className={`site-header${compact ? ' site-header--compact' : ''}`}>
         <motion.nav className={`navbar${compact ? ' navbar--compact' : ''}`} aria-label="Main navigation" animate={{ borderRadius: compact ? 14 : 0 }} transition={{ duration: reduceMotion ? 0 : .35, ease: [0.22, 1, 0.36, 1] }}>
           <div className="navbar__row">
-            <a className="navbar-brand" href="#home" onClick={closeMenu} aria-label="µLearn CHN home">
+            <a className="navbar-brand" href="#home" onClick={followChapterLink} aria-label="µLearn CHN home">
               <span className="navbar-brand__symbol">µ</span><span className="navbar-brand__name">Learn</span>
               <span className="navbar-brand__chapter"><b>CHN</b><small>Campus Chapter</small></span>
             </a>
             <div className="navbar__links" aria-label="Primary">
-              {chapterNav.map(item => <a className={`navbar-link${activeHref === item.href ? ' navbar-link--active' : ''}`} href={item.href} key={item.href} aria-current={activeHref === item.href ? 'location' : undefined}>
+              {chapterNav.map(item => <a className={`navbar-link${activeHref === item.href ? ' navbar-link--active' : ''}`} href={item.href} key={item.href} onClick={followChapterLink} aria-current={activeHref === item.href ? 'location' : undefined}>
                 <span className="navbar-link__label">{item.label}</span>
                 {activeHref === item.href && <motion.span className="navbar-link__indicator" layoutId={reduceMotion ? undefined : 'chapter-nav-indicator'} transition={{ duration: reduceMotion ? 0 : .28, ease: [0.22, 1, 0.36, 1] }} aria-hidden="true"/>}
               </a>)}
@@ -113,19 +147,17 @@ function Header() {
         <AnimatePresence initial={false}>
           {menuOpen && <motion.div id="mobile-navigation" className="mobile-menu" aria-label="Mobile navigation" initial={reduceMotion ? false : { opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={reduceMotion ? { opacity: 1, height: 'auto' } : { opacity: 0, height: 0 }} transition={{ duration: reduceMotion ? 0 : .2, ease: 'easeOut' }}>
             <div className="mobile-menu__content">
-              {chapterNav.map(item => <a className={`mobile-menu__link${activeHref === item.href ? ' mobile-menu__link--active' : ''}`} href={item.href} key={item.href} onClick={closeMenu} aria-current={activeHref === item.href ? 'location' : undefined}><span className="navbar-link__label">{item.label}</span><ArrowUpRight size={15} aria-hidden="true"/></a>)}
+              {chapterNav.map(item => <a className={`mobile-menu__link${activeHref === item.href ? ' mobile-menu__link--active' : ''}`} href={item.href} key={item.href} onClick={followChapterLink} aria-current={activeHref === item.href ? 'location' : undefined}><span className="navbar-link__label">{item.label}</span><ArrowUpRight size={15} aria-hidden="true"/></a>)}
               <a className="navbar-join mobile-menu__join" href={chn.links.discord} target="_blank" rel="noreferrer" onClick={closeMenu}>Join µLearn CHN <ArrowUpRight size={16}/></a>
             </div>
           </motion.div>}
         </AnimatePresence>
       </header>
-      <div className="site-header-spacer" aria-hidden="true" />
-    </>
   )
 }
 function Hero() {
   return (
-    <section className="chapter-hero" id="home" aria-labelledby="chapter-hero-title">
+    <section className="chapter-hero" aria-labelledby="chapter-hero-title">
       <div className="chapter-hero__inner">
         <div className="chapter-hero__copy">
           <p className="chapter-hero__kicker">μLearn CHN <span aria-hidden="true">/</span> Chengannur</p>
@@ -590,6 +622,25 @@ function Footer() {
   </footer>
 }
 
+function ChapterOpening() {
+  const heroLayer = useRef<HTMLDivElement>(null)
+
+  useLayoutEffect(() => {
+    const layer = heroLayer.current
+    if (!layer) return
+    const measure = () => layer.style.setProperty('--chapter-hero-layer-height', `${layer.getBoundingClientRect().height}px`)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(layer, { box: 'border-box' })
+    return () => observer.disconnect()
+  }, [])
+
+  return <div className="chapter-opening" id="home">
+    <div className="chapter-opening__hero" ref={heroLayer}><Hero/></div>
+    <About/>
+  </div>
+}
+
 export default function App() {
-  return <div className="site-shell"><Header/><main><div className="chapter-opening"><div className="chapter-opening__hero"><Hero/></div><About/></div><Learning/><Events/><Gallery/><Team/></main><Footer/></div>
+  return <div className="site-shell"><Header/><main><ChapterOpening/><Learning/><Events/><Gallery/><Team/></main><Footer/></div>
 }

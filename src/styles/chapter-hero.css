@@ -1,5 +1,4 @@
 .chapter-hero {
-  --chapter-hero-paper: #f8f3ea;
   --chapter-hero-ink: #26172e;
   --chapter-hero-accent: #6944a7;
   --chapter-hero-primary: var(--purple, #342052);
@@ -117,9 +116,8 @@
 /* Fit the desktop composition below the navbar, even on short laptop windows. */
 @media (min-width: 761px) {
   .chapter-hero {
-    --chapter-hero-nav-height: 80px;
     --chapter-hero-inset: clamp(22px, 4.5svh, 52px);
-    --chapter-hero-screen: calc(100svh - var(--chapter-hero-nav-height));
+    --chapter-hero-screen: calc(100svh - var(--site-navbar-height));
   }
 
   .chapter-hero__inner {
@@ -135,8 +133,4 @@
     position: relative;
     top: -8px;
   }
-}
-
-@media (761px <= width <= 940px) {
-  .chapter-hero { --chapter-hero-nav-height: 68px; }
 }

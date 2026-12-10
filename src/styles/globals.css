@@ -6,6 +6,7 @@
   background: #fbfaf8;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+  --site-navbar-height: 80px;
   --ink: #1b1721;
   --purple: #342052;
   --purple-deep: #261638;
@@ -28,8 +29,7 @@ button { color: inherit; }
 .section-pad { width: min(1180px, calc(100% - 64px)); margin-inline: auto; }
 
 /* Navigation — adapted from the CEC chapter navbar */
-.site-header { position: sticky; top: 0; z-index: 50; display: flex; justify-content: center; width: 100%; height: 80px; background: transparent; transition: padding 350ms ease; }
-.site-header-spacer { display: none; }
+.site-header { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; justify-content: center; width: 100%; height: 80px; background: transparent; transition: padding 350ms ease; }
 .site-header--compact { padding-inline: 24px; }
 .navbar, .mobile-menu { font-family: 'Manrope', 'DM Sans', sans-serif; }
 .navbar { position: relative; display: flex; flex-direction: column; align-items: stretch; justify-content: center; width: 100%; max-width: 100%; height: 80px; margin: 0 auto; padding: 0 clamp(20px, 5vw, 72px); border: 1px solid transparent; border-bottom-color: var(--line); background: var(--paper); transition: max-width 350ms ease, height 350ms ease, margin 350ms ease, padding 350ms ease, border-color 350ms ease, box-shadow 350ms ease, background-color 350ms ease, backdrop-filter 350ms ease; }
@@ -61,8 +61,8 @@ button { color: inherit; }
 .mobile-menu { display: none; }
 
 @media (max-width: 940px) {
-  .site-header { position: fixed; inset: 0 0 auto; height: 80px; padding-inline: 0; }
-  .site-header-spacer { display: block; height: 68px; }
+  :root { --site-navbar-height: 68px; }
+  .site-header { padding-inline: 0; }
   .site-header--compact { padding-inline: 12px; }
   .navbar { height: 68px; padding-inline: 16px; }
   .navbar__links, .navbar__actions--desktop { display: none; }

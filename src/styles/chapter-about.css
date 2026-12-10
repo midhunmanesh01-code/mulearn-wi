@@ -107,18 +107,22 @@
   overflow: clip;
 }
 
-.chapter-opening { isolation: isolate; }
+.chapter-opening { isolation: isolate; --chapter-hero-paper: #f8f3ea; }
+
+/* Reserve header space inside the pinned layer so it never scrolls away first. */
+.chapter-opening__hero {
+  padding-top: var(--site-navbar-height);
+  background: var(--chapter-hero-paper);
+}
+
 .chapter-opening .chn-story { z-index: 1; }
 
 @media (prefers-reduced-motion: no-preference) {
   .chapter-opening__hero:not(:has(:focus-visible)) {
     position: sticky;
-    top: 72px;
+    /* For short screens or zoom, let the hero scroll only enough to expose its end. */
+    top: min(0px, calc(100svh - var(--chapter-hero-layer-height, 0px)));
     z-index: 0;
-  }
-
-  @media (max-width: 940px) {
-    .chapter-opening__hero:not(:has(:focus-visible)) { top: 68px; }
   }
 }
 
@@ -228,3 +232,8 @@
   .chn-story { min-height: calc(100svh - 94px); }
 }
 
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Keep the hero pinned until About has fully passed over the viewport. */
+  .chapter-opening .chn-story { min-height: 100svh; }
+}

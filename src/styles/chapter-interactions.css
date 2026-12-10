@@ -1,7 +1,7 @@
-/* Keep the figures just below the first screen on phones, without clipping at zoom. */
+/* Keep the next section below the first screen on phones, without clipping at zoom. */
 @media (max-width: 760px) {
   .chapter-hero__inner {
-    min-height: calc(100svh - 68px);
+    min-height: calc(100svh - var(--site-navbar-height));
     align-content: center;
   }
 
@@ -53,3 +53,8 @@
   .navbar-link,
   .mobile-menu__link { transition: none; }
 }
+
+/* Let the page receive clicks beside the floating navbar. */
+.site-header--compact { pointer-events: none; }
+.site-header--compact .navbar,
+.site-header--compact .mobile-menu { pointer-events: auto; }
