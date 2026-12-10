@@ -20,47 +20,59 @@
         display: grid; place-items: center; padding: 24px;
         font-family: Manrope, system-ui, sans-serif; color: #26172e;
         background: radial-gradient(ellipse at 65% 86%, #eee5f2 0%, transparent 61%), #f8f3ea;
-        clip-path: inset(0); opacity: 1;
-        transition: clip-path 360ms cubic-bezier(.62, .06, .29, 1), opacity 300ms ease 60ms;
+        opacity: 1; transition: opacity 520ms cubic-bezier(.48, .05, .32, 1);
       }
-      .chn-start__center { display: grid; justify-items: center; transform: translateY(-8px); }
-      .chn-start__brand { display: flex; align-items: center; gap: clamp(11px, 3.2vw, 20px); white-space: nowrap; }
-      .chn-start__word { display: inline-flex; align-items: baseline; font-size: clamp(37px, 10.5vw, 60px); font-weight: 800; line-height: .95; letter-spacing: -.079em; }
-      .chn-start__word span { position: relative; opacity: 0; }
+      .chn-start__center {
+        display: grid; justify-items: center; transform: translateY(-8px);
+        transition: transform 520ms cubic-bezier(.22, 1, .36, 1);
+      }
+      .chn-start__brand {
+        --brand-gap: clamp(11px, 3.2vw, 20px);
+        --chapter-width: clamp(105px, 29vw, 139px);
+        display: flex; align-items: center; gap: var(--brand-gap); white-space: nowrap;
+      }
+      .chn-start__word {
+        display: inline-flex; align-items: baseline; font-size: clamp(37px, 10.5vw, 60px);
+        font-weight: 800; line-height: .95; letter-spacing: -.079em;
+        transform: translateX(calc((var(--chapter-width) + var(--brand-gap)) / 2));
+      }
+      .chn-start[data-play] .chn-start__word {
+        animation: chn-start-lockup 350ms cubic-bezier(.25, .7, .27, 1) 515ms both;
+      }
+      .chn-start__word span { opacity: 0; }
       .chn-start[data-play] .chn-start__word span {
-        animation: chn-type-character 62ms ease-out calc(56ms + var(--letter) * 78ms) both;
+        animation: chn-type-character 180ms cubic-bezier(.25, .65, .35, 1) calc(38ms + var(--letter) * 57ms) both;
       }
       .chn-start__word span:first-child { color: #7954bd; font-size: 1.22em; line-height: .75; letter-spacing: -.11em; }
-      .chn-start__word span::after {
-        content: ''; position: absolute; inset: 0 -3px 0 auto; width: 2px; background: #7954bd;
-        opacity: 0;
-      }
-      .chn-start[data-play] .chn-start__word span::after {
-        animation: chn-typing-caret 78ms steps(1, end) calc(56ms + var(--letter) * 78ms) both;
-      }
       .chn-start__chapter {
-        display: grid; gap: 5px; padding: 2px 0 1px clamp(11px, 3.2vw, 20px); border-left: 1px solid #cdbfce;
-        line-height: 1; opacity: 0;
+        box-sizing: border-box; flex: 0 0 var(--chapter-width);
+        display: grid; gap: 5px; padding: 2px 0 1px var(--brand-gap);
+        border-left: 1px solid #cdbfce; line-height: 1; opacity: 0;
       }
-      .chn-start[data-play] .chn-start__chapter { animation: chn-start-chapter 180ms ease-out 545ms both; }
+      .chn-start[data-play] .chn-start__chapter {
+        animation: chn-start-chapter 300ms cubic-bezier(.25, .7, .27, 1) 550ms both;
+      }
       .chn-start__chapter strong { font-size: clamp(16px, 5vw, 23px); font-weight: 800; letter-spacing: -.04em; }
       .chn-start__chapter span, .chn-start__credit { color: #66556c; font: 600 clamp(7px, 2vw, 9px)/1.45 ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; }
       .chn-start__track { width: 84px; height: 2px; overflow: hidden; border-radius: 4px; margin-top: 30px; background: #d8cadc; }
       .chn-start__track::before {
         content: ''; display: block; width: 100%; height: 100%; border-radius: inherit; background: #7954bd;
         transform-origin: left center; transform: scaleX(0);
-        transition: transform 355ms cubic-bezier(.3, .65, .45, 1) 725ms;
+        transition: transform 340ms cubic-bezier(.3, .65, .45, 1) 830ms;
       }
       .chn-start[data-play] .chn-start__track::before { transform: scaleX(.76); }
       .chn-start[data-complete] .chn-start__track::before {
         transform: scaleX(1); transition: transform 170ms ease-out;
       }
-      .chn-start__status { margin: 13px 0 0; color: #634e69; font-size: 11px; font-weight: 650; }
+      .chn-start__announcement {
+        position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+      }
       .chn-start__credit { position: absolute; inset: auto 22px clamp(23px, 5vh, 39px); margin: 0; text-align: center; }
-      .chn-start[data-exit] { clip-path: inset(0 0 100%); opacity: 0; pointer-events: none; }
-      @keyframes chn-type-character { from { opacity: 0; translate: 0 2px; } to { opacity: 1; translate: none; } }
-      @keyframes chn-typing-caret { from { opacity: 1; } to { opacity: 0; } }
-      @keyframes chn-start-chapter { from { opacity: 0; transform: translateX(-4px); } to { opacity: 1; transform: none; } }
+      .chn-start[data-exit] { opacity: 0; pointer-events: none; }
+      .chn-start[data-exit] .chn-start__center { transform: translateY(-19px); }
+      @keyframes chn-type-character { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes chn-start-lockup { to { transform: none; } }
+      @keyframes chn-start-chapter { from { opacity: 0; transform: translateX(7px); } to { opacity: 1; transform: none; } }
       @media (prefers-reduced-motion: reduce) { .chn-start { display: none; } }
     </style>
   </head>
@@ -73,7 +85,7 @@
           <div class="chn-start__chapter"><strong>CHN</strong><span>Campus chapter</span></div>
         </div>
         <div class="chn-start__track" aria-hidden="true"></div>
-        <p class="chn-start__status" role="status">Loading</p>
+        <p class="chn-start__announcement" role="status">Opening μLearn CHN</p>
       </div>
       <p class="chn-start__credit" aria-hidden="true">College of Engineering Chengannur</p>
     </div>
@@ -104,7 +116,7 @@
         frame = requestAnimationFrame(() => {
           frame = requestAnimationFrame(() => {
             intro.dataset.play = '';
-            minimumTimer = setTimeout(() => { played = true; finish(); }, 1080);
+            minimumTimer = setTimeout(() => { played = true; finish(); }, 1170);
           });
         });
         const failSafe = setTimeout(remove, 8000);
@@ -134,7 +146,7 @@
             root.inert = false;
             intro.setAttribute('aria-hidden', 'true');
             intro.dataset.exit = '';
-            exitTimer = setTimeout(remove, 400);
+            exitTimer = setTimeout(remove, 550);
           }, 185);
         }
 
