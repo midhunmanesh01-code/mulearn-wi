@@ -20,3 +20,32 @@
   .spotlight-current { min-height: 0; }
   .spotlight-actions { justify-content: space-between; margin-top: 11px; }
 }
+
+/* Zoom the photo inside the tile; don't resize the rail or the surrounding layout. */
+@media (prefers-reduced-motion: no-preference) {
+  .event-spotlight .spotlight-poster {
+    transition-duration: .23s, .2s;
+  }
+
+  .gallery-strip .gallery-tile {
+    overflow: hidden;
+  }
+
+  .gallery-strip .gallery-tile img {
+    transition: transform 280ms cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .gallery-strip .gallery-tile:focus-visible img { transform: scale(1.065); }
+
+  @media (hover: hover) and (pointer: fine) {
+    .gallery-strip .gallery-tile:hover img { transform: scale(1.065); }
+  }
+
+  @media (pointer: coarse) {
+    .gallery-strip .gallery-tile:active img,
+    .gallery-strip .gallery-tile[data-pressed='true'] img {
+      transform: scale(1.06);
+      transition-duration: 110ms;
+    }
+  }
+}

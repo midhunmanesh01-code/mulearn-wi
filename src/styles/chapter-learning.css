@@ -201,3 +201,70 @@
   from { opacity: 0; transform: translateY(-4px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+@media (min-width: 941px) {
+  .chapter-learning {
+    display: grid;
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+    grid-template-areas: "heading photo" "controls photo";
+    column-gap: clamp(29px, 4.6vw, 66px);
+    padding: clamp(46px, 5.4vw, 82px) max(32px, calc((100% - 1180px) / 2));
+    align-items: start;
+  }
+
+  .chapter-learning .chapter-learning__inset { width: 100%; }
+
+  .chapter-learning__heading {
+    grid-area: heading;
+    display: block;
+    align-self: end;
+    padding: 0;
+  }
+
+  .chapter-learning h2 {
+    font-size: clamp(47px, 4.3vw, 68px);
+    max-width: 12ch;
+    text-wrap: balance;
+  }
+
+  .chapter-learning__heading > p { margin: 15px 0 0; }
+
+  .chapter-learning__figure--desktop {
+    grid-area: photo;
+    align-self: center;
+    min-width: 0;
+  }
+
+  .chapter-learning__figure--desktop img {
+    height: auto;
+    aspect-ratio: 1.47;
+    object-position: center 67%;
+    border-radius: 6px 6px 0 0;
+  }
+
+  .chapter-learning__caption {
+    min-height: 45px;
+    border-bottom: 1px solid #dfd3de;
+  }
+
+  .chapter-learning__controls { grid-area: controls; padding: 22px 0 0; }
+
+  .chapter-learning__tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, max-content));
+    align-items: stretch;
+    gap: 0 clamp(11px, 1.75vw, 24px);
+  }
+  .chapter-learning__tabs::before {
+    content: attr(aria-label);
+    grid-column: 1 / -1;
+    color: #654b73;
+    margin-bottom: 1px;
+    font: 650 10px/1.4 'DM Mono', monospace;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  .chapter-learning__tabs button { min-height: 44px; justify-self: start; text-align: start; }
+  .chapter-learning__details { display: block; padding-top: 15px; }
+  .chapter-learning__details a { margin-top: 4px; }
+}

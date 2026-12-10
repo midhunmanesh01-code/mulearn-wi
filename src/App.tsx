@@ -364,23 +364,17 @@ function EventSpotlight({ events, selected, onSelect, onOpen, detailsOpen }: {
   const spotlight = useRef<HTMLDivElement>(null)
   const visible = useOnScreen(spotlight)
   const reduced = useReducedMotion()
-  const [previewSteps, setPreviewSteps] = useState(0)
   const [interacted, setInteracted] = useState(false)
   const [hover, setHover] = useState(false)
   const [focus, setFocus] = useState(false)
   const current = events[selected]
-  const playing = !reduced && !interacted && previewSteps < 2 && !hover && !focus && !detailsOpen && events.length > 1 && visible
+  const playing = !reduced && !interacted && !hover && !focus && !detailsOpen && events.length > 1 && visible
   useEffect(() => {
     if (!playing) return
-    const timer = window.setTimeout(() => {
-      if (document.hidden) {
-        setInteracted(true)
-        return
-      }
-      setPreviewSteps(steps => steps + 1)
-      onSelect((selected + 1) % events.length)
-    }, 2200)
-    return () => window.clearTimeout(timer)
+    const timer = window.setInterval(() => {
+      if (!document.hidden) onSelect((selected + 1) % events.length)
+    }, 1700)
+    return () => window.clearInterval(timer)
   }, [playing, selected, events.length, onSelect])
   const shift = (direction: number) => {setInteracted(true); onSelect((selected + direction + events.length) % events.length)}
   const open = (event: ChnEvent, button: HTMLButtonElement) => {setInteracted(true); onOpen(event,button)}
@@ -405,7 +399,7 @@ function EventSpotlight({ events, selected, onSelect, onOpen, detailsOpen }: {
       </button>)}
     </div>
     <div className="spotlight-current">
-      <div className="spotlight-summary" aria-live={previewSteps < 2 && !interacted && !reduced ? 'off' : 'polite'}>
+      <div className="spotlight-summary" aria-live={playing ? 'off' : 'polite'}>
         <p>{displayDate(current)}</p><h3>{current.title}</h3><p>{current.description}</p>
       </div>
       <div className="spotlight-actions">
@@ -456,6 +450,7 @@ const galleryPhotos = galleryOrder.map(index => ({image: chn.gallery[index], cap
 
 function Gallery() {
   const [active, setActive] = useState<number | null>(null)
+  const [pressedPhoto, setPressedPhoto] = useState<number | null>(null)
   const rail = useRef<HTMLDivElement>(null)
   const firstCopy = useRef<HTMLButtonElement>(null)
   const reduced = useReducedMotion()
@@ -511,6 +506,10 @@ function Gallery() {
       {[...galleryPhotos,...galleryPhotos].map(({image,caption},index) => {
         const i=index%count, duplicate=index>=count
         return <button type="button" className={`gallery-tile gallery-tile--${i%2===0?'wide':'narrow'}`} key={index} ref={index===count?firstCopy:undefined}
+          data-pressed={pressedPhoto === index || undefined}
+          onPointerDown={e => { if (e.pointerType === 'touch' && !reduced) setPressedPhoto(index) }}
+          onPointerUp={() => setPressedPhoto(null)}
+          onPointerCancel={() => setPressedPhoto(null)}
           tabIndex={duplicate?-1:undefined} aria-hidden={duplicate?true:undefined}
           onClick={e=>{launch.current=e.currentTarget;setActive(i)}} aria-label={`Open photo: ${caption}`}>
           <img src={image} alt="" loading={duplicate?'lazy':'eager'} decoding="async"/>
