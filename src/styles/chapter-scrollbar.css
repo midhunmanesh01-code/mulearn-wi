@@ -1,0 +1,64 @@
+/* Keep the browser's native controls until the replacement is mounted. */
+@media not (forced-colors: active) {
+  html[data-chn-scrollbar] { scrollbar-width: none; }
+  html[data-chn-scrollbar]::-webkit-scrollbar { display: none; }
+}
+
+.chapter-scrollbar {
+  position: fixed;
+  z-index: 75;
+  inset: 9px 0 9px auto;
+  width: 18px;
+  touch-action: none;
+  user-select: none;
+}
+
+.chapter-scrollbar[hidden],
+html[data-chn-intro='playing'] .chapter-scrollbar,
+html:has(dialog[open]) .chapter-scrollbar { display: none; }
+
+.chapter-scrollbar::before,
+.chapter-scrollbar__thumb::before {
+  content: '';
+  position: absolute;
+  inset: 0 4px 0 auto;
+  width: 5px;
+  border-radius: 6px;
+}
+
+.chapter-scrollbar::before {
+  background: rgb(94 67 119 / 16%);
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+}
+
+.chapter-scrollbar__thumb {
+  position: absolute;
+  inset: 0 0 auto;
+  cursor: grab;
+}
+
+.chapter-scrollbar__thumb::before {
+  background: #674b85;
+  box-shadow: 0 0 0 1px rgb(251 246 255 / 70%);
+  transition: width 160ms ease-out, background-color 160ms ease-out;
+}
+
+.chapter-scrollbar:is(:hover, :focus-visible, [data-dragging])::before { opacity: 1; }
+.chapter-scrollbar:is(:hover, :focus-visible, [data-dragging]) .chapter-scrollbar__thumb::before { width: 7px; background: #4a3066; }
+.chapter-scrollbar[data-dragging] .chapter-scrollbar__thumb { cursor: grabbing; }
+.chapter-scrollbar:focus-visible { outline-offset: -2px; }
+
+@media (pointer: coarse) {
+  .chapter-scrollbar { width: 20px; }
+  .chapter-scrollbar__thumb::before { width: 4px; }
+}
+
+@media (forced-colors: active) {
+  .chapter-scrollbar { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chapter-scrollbar::before,
+  .chapter-scrollbar__thumb::before { transition: none; }
+}
