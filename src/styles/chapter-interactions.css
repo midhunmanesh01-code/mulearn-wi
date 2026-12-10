@@ -1,0 +1,55 @@
+/* Keep the figures just below the first screen on phones, without clipping at zoom. */
+@media (max-width: 760px) {
+  .chapter-hero__inner {
+    min-height: calc(100svh - 68px);
+    align-content: center;
+  }
+
+  .chapter-hero__art {
+    width: min(74vw, 290px, max(170px, calc(100svh - 382px)));
+  }
+}
+
+.navbar-link,
+.mobile-menu__link,
+.navbar-join {
+  font-family: 'Manrope', 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.navbar-link__indicator {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 4px;
+  height: 2px;
+  border-radius: 2px;
+  background: #7954bd;
+  pointer-events: none;
+}
+
+.mobile-menu__link--active {
+  color: #58348e;
+  box-shadow: inset 2px 0 #7954bd;
+  padding-inline-start: 12px;
+}
+
+.stat-value { font-variant-numeric: tabular-nums; }
+
+@keyframes chapter-nav-flicker {
+  0%, 100% { opacity: 1; }
+  30% { opacity: .72; }
+  58% { opacity: .94; }
+  78% { opacity: .81; }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .navbar-link:hover .navbar-link__label,
+  .mobile-menu__link:hover .navbar-link__label { animation: chapter-nav-flicker 340ms ease-out both; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .navbar-link,
+  .mobile-menu__link { transition: none; }
+}

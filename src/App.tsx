@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import {
   ArrowRight, ArrowUpRight, ArrowUp, BookOpen, ChevronLeft, ChevronRight,
   Code2, Menu, Network, Pause, Play, Shield, Sparkles, X,
@@ -7,6 +7,8 @@ import {
 import { chn, chnImage, chnImageSet, type ChnEvent } from '@/config/chn'
 import { ExeComRope, type ChnPerson } from '@/components/ExeComRope'
 import './styles/chapter-hero.css'
+import './styles/chapter-interactions.css'
+import './styles/chapter-about.css'
 
 const years = Object.keys(chn.events) as (keyof typeof chn.events)[]
 
@@ -18,18 +20,20 @@ const interestGroups = [
   { name: 'Entrepreneurship', short: 'STARTUPS', detail: 'Develop ideas and practise explaining the problem they solve.', icon: Sparkles },
 ]
 
-function Header() {
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [compact, setCompact] = useState(() => window.scrollY > 88)
-  const [activeHref, setActiveHref] = useState(() => window.location.hash || '#home')
-  const reduceMotion = useReducedMotion()
-  const nav = [
+const chapterNav = [
     { href: '#home', label: 'Home' },
     { href: '#about', label: 'About' },
     { href: '#learning', label: 'Learning' },
     { href: '#events', label: 'Events' },
     { href: '#team', label: 'Our team' },
   ]
+
+function Header() {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [compact, setCompact] = useState(() => window.scrollY > 88)
+  const [activeHref, setActiveHref] = useState(() => chapterNav.find(item => item.href === window.location.hash)?.href ?? '#home')
+  const reduceMotion = useReducedMotion()
+
 
   useEffect(() => {
     const updateCompact = () => setCompact(wasCompact => window.scrollY > (wasCompact ? 56 : 88))
@@ -43,9 +47,39 @@ function Header() {
     return () => window.removeEventListener('keydown', closeOnEscape)
   }, [menuOpen])
   useEffect(() => {
-    const syncActiveLink = () => setActiveHref(window.location.hash || '#home')
-    window.addEventListener('hashchange', syncActiveLink)
-    return () => window.removeEventListener('hashchange', syncActiveLink)
+    let pendingScroll = 0
+    const syncVisibleSection = () => {
+      if (window.scrollY < 24) {
+        setActiveHref('#home')
+        return
+      }
+      const navHeight = document.querySelector('.navbar')?.getBoundingClientRect().bottom ?? 80
+      const readingLine = Math.max(navHeight + 28, window.innerHeight * .28)
+      let active = '#home'
+      for (const item of chapterNav) {
+        const section = document.getElementById(item.href.slice(1))
+        if (section && section.getBoundingClientRect().top <= readingLine) active = item.href
+      }
+      setActiveHref(active)
+    }
+    const onScroll = () => {
+      window.clearTimeout(pendingScroll)
+      pendingScroll = window.setTimeout(syncVisibleSection, 115)
+    }
+    const syncHash = () => {
+      const target = chapterNav.find(item => item.href === window.location.hash)
+      if (target) setActiveHref(target.href)
+      else onScroll()
+    }
+    window.addEventListener('hashchange', syncHash)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.clearTimeout(pendingScroll)
+      window.removeEventListener('hashchange', syncHash)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
   }, [])
   const closeMenu = () => setMenuOpen(false)
 
@@ -59,7 +93,10 @@ function Header() {
               <span className="navbar-brand__chapter"><b>CHN</b><small>Campus Chapter</small></span>
             </a>
             <div className="navbar__links" aria-label="Primary">
-              {nav.map(item => <a className={`navbar-link${activeHref === item.href ? ' navbar-link--active' : ''}`} href={item.href} key={item.href} aria-current={activeHref === item.href ? 'location' : undefined}>{item.label}</a>)}
+              {chapterNav.map(item => <a className={`navbar-link${activeHref === item.href ? ' navbar-link--active' : ''}`} href={item.href} key={item.href} aria-current={activeHref === item.href ? 'location' : undefined}>
+                <span className="navbar-link__label">{item.label}</span>
+                {activeHref === item.href && <motion.span className="navbar-link__indicator" layoutId={reduceMotion ? undefined : 'chapter-nav-indicator'} transition={{ duration: reduceMotion ? 0 : .28, ease: [0.22, 1, 0.36, 1] }} aria-hidden="true"/>}
+              </a>)}
             </div>
             <div className="navbar__actions navbar__actions--desktop">
               <a className="navbar-join" href={chn.links.discord} target="_blank" rel="noreferrer"><span>Join µLearn</span><ArrowUpRight size={16} aria-hidden="true"/></a>
@@ -74,7 +111,7 @@ function Header() {
         <AnimatePresence initial={false}>
           {menuOpen && <motion.div id="mobile-navigation" className="mobile-menu" aria-label="Mobile navigation" initial={reduceMotion ? false : { opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={reduceMotion ? { opacity: 1, height: 'auto' } : { opacity: 0, height: 0 }} transition={{ duration: reduceMotion ? 0 : .2, ease: 'easeOut' }}>
             <div className="mobile-menu__content">
-              {nav.map(item => <a className={`mobile-menu__link${activeHref === item.href ? ' mobile-menu__link--active' : ''}`} href={item.href} key={item.href} onClick={closeMenu} aria-current={activeHref === item.href ? 'location' : undefined}>{item.label}<ArrowUpRight size={15}/></a>)}
+              {chapterNav.map(item => <a className={`mobile-menu__link${activeHref === item.href ? ' mobile-menu__link--active' : ''}`} href={item.href} key={item.href} onClick={closeMenu} aria-current={activeHref === item.href ? 'location' : undefined}><span className="navbar-link__label">{item.label}</span><ArrowUpRight size={15} aria-hidden="true"/></a>)}
               <a className="navbar-join mobile-menu__join" href={chn.links.discord} target="_blank" rel="noreferrer" onClick={closeMenu}>Join µLearn CHN <ArrowUpRight size={16}/></a>
             </div>
           </motion.div>}
@@ -107,26 +144,65 @@ function Hero() {
   )
 }
 
-function Stats() {
-  const stats = chn.statistics.filter(stat => stat.label !== 'Interest groups')
-  return <section className="stats-strip" aria-label="Published chapter statistics">
-    <div className="stats-inner">
-      <p className="stats-asof">Published chapter figures <span>Reference snapshot, not live</span></p>
-      {stats.map(stat => <div key={stat.label} className="stat"><span className="stat-value">{stat.value}</span><span className="stat-label">{stat.label}</span></div>)}
-    </div>
-  </section>
+function About() {
+  const sectionRef = useRef<HTMLElement>(null)
+  const reduceMotion = useReducedMotion()
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start 98%', 'start 26%'],
+  })
+  const backLift = useTransform(scrollYProgress, [0, 1], [10, 0])
+  const photoLift = useTransform(scrollYProgress, [0, 1], [43, 0])
+  const copyLift = useTransform(scrollYProgress, [0, 1], [26, 0])
+  const topCrop = useTransform(scrollYProgress, [0, 1], ['inset(9% 0 0 0)', 'inset(0% 0 0 0)'])
+
+  return (
+    <section id="about" className="chn-story" ref={sectionRef} aria-labelledby="chn-story-title">
+      <motion.div className="chn-story__underlay" aria-hidden="true" style={reduceMotion ? undefined : { y: backLift }} />
+      <motion.div
+        className="chn-story__photo"
+        style={reduceMotion ? undefined : { y: photoLift, clipPath: topCrop }}
+      >
+        <img
+          src={chn.gallery[0]}
+          width={1200}
+          height={800}
+          loading="lazy"
+          decoding="async"
+          alt="Students outside College of Engineering Chengannur holding the Exodia letters."
+        />
+      </motion.div>
+
+      <motion.div
+        className="chn-story__body"
+        style={reduceMotion ? undefined : { y: copyLift }}
+      >
+        <div>
+          <p className="chn-story__eyebrow">About the campus chapter</p>
+          <h2 id="chn-story-title">
+            <em>This is</em> <span>μLearn CHN.</span>
+          </h2>
+        </div>
+
+        <div className="chn-story__intro">
+          <p>
+            We’re a student-led community at College of Engineering Chengannur.
+            Join a workshop, practise with an interest group, or find people to build a project with.
+          </p>
+          <a href="#learning" className="chn-story__button">
+            Explore interest groups <ArrowRight size={16} aria-hidden="true" />
+          </a>
+        </div>
+
+        <div className="chn-story__credit">
+          <span><strong>Exodia</strong> · From the CHN photo archive</span>
+          <a href="#gallery">View gallery <ArrowUpRight size={15} aria-hidden="true" /></a>
+        </div>
+      </motion.div>
+    </section>
+  )
 }
 
-function About() {
-  return <section className="about-section section-pad" id="about">
-    <div className="section-index"><span>01</span><i/> ABOUT µLEARN CHN</div>
-    <div className="about-layout">
-      <div><h2>What we do<br/><em>at CHN.</em></h2></div>
-      <div className="about-copy"><p>We run hands-on workshops and peer-led learning sessions for CEC students. Bring a question, find people learning the same thing, or share a project you’ve built.</p><a href={chn.links.app} target="_blank" rel="noreferrer" className="arrow-link">How µLearn works <ArrowUpRight size={16}/></a></div>
-    </div>
-    <div className="about-note"><span className="note-label">OUR CAMPUS</span><span>{chn.college}</span><span className="about-note-line"/><span className="note-label">OUR APPROACH</span><span>Peer learning · Mentorship · Hands-on experience</span></div>
-  </section>
-}
 
 function Learning() {
   return <section className="learning-section" id="learning">
@@ -412,5 +488,5 @@ function Footer() {
 }
 
 export default function App() {
-  return <div className="site-shell"><Header/><main><Hero/><Stats/><About/><Learning/><Events/><Gallery/><Team/></main><Footer/></div>
+  return <div className="site-shell"><Header/><main><Hero/><About/><Learning/><Events/><Gallery/><Team/></main><Footer/></div>
 }
