@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import {
   ArrowDownRight, ArrowRight, ArrowUpRight, ArrowUp, BookOpen, ChevronLeft, ChevronRight,
-  Code2, ExternalLink, Menu, Network, Shield, Sparkles, X,
+  Code2, Menu, Network, Pause, Play, Shield, Sparkles, X,
 } from 'lucide-react'
 import { chn, chnImage, chnImageSet, type ChnEvent } from '@/config/chn'
 
@@ -15,15 +15,6 @@ const interestGroups = [
   { name: 'Web development', short: 'WEB', detail: 'Build for the web and get feedback on real projects.', icon: Code2 },
   { name: 'Entrepreneurship', short: 'STARTUPS', detail: 'Develop ideas and practise explaining the problem they solve.', icon: Sparkles },
 ]
-
-function Wordmark({ inverse = false }: { inverse?: boolean }) {
-  return (
-    <a className={`wordmark${inverse ? ' wordmark-inverse' : ''}`} href="#home" aria-label="µLearn CHN home">
-      <span className="wordmark-symbol">µ</span><span>learn</span>
-      <span className="wordmark-campus">CHN</span>
-    </a>
-  )
-}
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -180,38 +171,76 @@ function MediaDialog({ title, children, onClose }: { title: string; children: Re
   </dialog>
 }
 
-function EventSpotlight({ events, selected, onSelect, onOpen }: {
-  events: ChnEvent[]; selected: number; onSelect: (n: number) => void; onOpen: (event: ChnEvent, trigger: HTMLButtonElement) => void
+// Curate the showcase by visual contrast; the full archive remains chronological.
+const recentShowcase = [
+  'Build with AI', 'Exodia 3.0', 'Basics of Wireframing', 'Behind the Hack',
+  'Notion Flow', 'Intro to IoT Essentials', 'Keyboard Mastery 3.0',
+  'From Campus to Career', 'Build with AI: YouTube Summarizer', 'Blind Coding',
+  'Website Redesign', 'Build a Struct',
+]
+
+function useOnScreen(ref: React.RefObject<HTMLElement | null>) {
+  const [visible, setVisible] = useState(false)
+  useEffect(() => {
+    if (!ref.current) return
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: .25 })
+    observer.observe(ref.current)
+    return () => observer.disconnect()
+  }, [ref])
+  return visible
+}
+
+function EventSpotlight({ events, selected, onSelect, onOpen, detailsOpen }: {
+  events: ChnEvent[]; detailsOpen: boolean; selected: number; onSelect: (n: number) => void; onOpen: (event: ChnEvent, trigger: HTMLButtonElement) => void
 }) {
   const touchStart = useRef<number | null>(null)
+  const spotlight = useRef<HTMLDivElement>(null)
+  const visible = useOnScreen(spotlight)
+  const reduced = useReducedMotion()
+  const [paused, setPaused] = useState(false)
+  const [hover, setHover] = useState(false)
+  const [focus, setFocus] = useState(false)
   const current = events[selected]
-  const shift = (direction: number) => onSelect((selected + direction + events.length) % events.length)
+  const playing = !reduced && !paused && !hover && !focus && !detailsOpen && events.length > 1 && visible
+  useEffect(() => {
+    if (!playing) return
+    const timer = window.setInterval(() => {
+      if (!document.hidden) onSelect((selected + 1) % events.length)
+    }, 5300)
+    return () => window.clearInterval(timer)
+  }, [playing, selected, events.length, onSelect])
+  const shift = (direction: number) => {setPaused(true); onSelect((selected + direction + events.length) % events.length)}
+  const open = (event: ChnEvent, button: HTMLButtonElement) => {setPaused(true); onOpen(event,button)}
   const selection = events.map((event,i)=>{
     let offset=(i-selected+events.length)%events.length
     if(offset>events.length/2) offset-=events.length
     return {event,i,offset}
   }).filter(item=>Math.abs(item.offset)<=2)
-  return <div className="event-spotlight" role="region" aria-label="Event spotlight" onKeyDown={e=>{
+  return <div className="event-spotlight" ref={spotlight} role="region" aria-label="Event spotlight"
+    onFocus={e=>setFocus(!(e.target as HTMLElement).closest('.spotlight-status'))} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocus(false)}} onKeyDown={e=>{
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();shift(e.key==='ArrowLeft'?-1:1)}
   }}>
-    <div className="spotlight-eyebrow"><span>CHN EVENT ARCHIVE</span><span aria-live="polite">{String(selected+1).padStart(2,'0')} / {String(events.length).padStart(2,'0')}</span></div>
     <div className={`spotlight-stage${events.length===1?' spotlight-stage--single':''}`}
+      onPointerEnter={e=>{if(e.pointerType==='mouse')setHover(true)}} onPointerLeave={()=>setHover(false)}
       onTouchStart={e=>{touchStart.current=e.touches[0]?.clientX??null}}
       onTouchEnd={e=>{const start=touchStart.current;touchStart.current=null;if(start!==null&&Math.abs(start-e.changedTouches[0].clientX)>32)shift(start>e.changedTouches[0].clientX?1:-1)}}>
       {selection.map(({event,i,offset})=><button type="button" key={event.image} className="spotlight-poster"
         data-offset={offset} aria-label={offset===0?`View event details: ${event.title}`:`Show event: ${event.title}`} aria-current={offset===0?'true':undefined}
-        onClick={e=> offset===0 ? onOpen(event,e.currentTarget) : onSelect(i)}>
+        onClick={e=>{if(offset===0)open(event,e.currentTarget);else{setPaused(true);onSelect(i)}}}>
         <img src={event.image} alt="" loading="lazy" decoding="async"/>
         <span>{event.title}</span>
       </button>)}
     </div>
-    <div className="spotlight-footer">
-      <div className="spotlight-current" aria-live="polite"><p>{displayDate(current)}</p><h3>{current.title}</h3><p>{current.description}</p></div>
-      <div className="spotlight-controls">
-        <button className="spotlight-arrow" type="button" aria-label="Previous event" disabled={events.length===1} onClick={()=>shift(-1)}><ChevronLeft size={23}/></button>
-        <button className="spotlight-arrow" type="button" aria-label="Next event" disabled={events.length===1} onClick={()=>shift(1)}><ChevronRight size={23}/></button>
-        <button type="button" className="spotlight-details" onClick={e=>onOpen(current,e.currentTarget)}>Event details <ArrowUpRight size={16}/></button>
-      </div>
+    <div className="spotlight-current" aria-live={playing ? 'off' : 'polite'}>
+      <p>{displayDate(current)}</p><h3>{current.title}</h3><p>{current.description}</p>
+      <button type="button" className="spotlight-details" onClick={e=>open(current,e.currentTarget)}>Event details <ArrowUpRight size={16}/></button>
+    </div>
+    <div className="spotlight-controls spotlight-status">
+      {events.length>1&&!reduced&&<button className="spotlight-arrow" type="button" aria-label={paused?'Play slideshow':'Pause slideshow'} onClick={()=>setPaused(value=>!value)}>{paused?<Play size={17}/>:<Pause size={17}/>}</button>}
+      <div className="spotlight-progress" role="progressbar" aria-label="Position in event carousel" aria-valuemin={1} aria-valuemax={events.length} aria-valuenow={selected+1}><span style={{width:`${(selected+1)*100/events.length}%`}}/></div>
+      <span className="spotlight-position" aria-hidden="true">{String(selected+1).padStart(2,'0')} / {String(events.length).padStart(2,'0')}</span>
+      <button className="spotlight-arrow" type="button" aria-label="Previous event" disabled={events.length===1} onClick={()=>shift(-1)}><ChevronLeft size={20}/></button>
+      <button className="spotlight-arrow" type="button" aria-label="Next event" disabled={events.length===1} onClick={()=>shift(1)}><ChevronRight size={20}/></button>
     </div>
   </div>
 }
@@ -223,16 +252,21 @@ function Events() {
   const [event, setEvent] = useState<ChnEvent | null>(null)
   const launch = useRef<HTMLButtonElement | null>(null)
   const events = [...chn.events[activeYear]].sort((a, b) => eventOrder(b) - eventOrder(a))
+  const spotlightEvents = activeYear === '2025–26' ? [...events].sort((a,b)=>recentShowcase.indexOf(a.title)-recentShowcase.indexOf(b.title)) : events
   const close = () => { setEvent(null); launch.current?.focus() }
   return <section className="events-section section-pad" id="events">
-    <div className="events-heading"><div><div className="section-index"><span>03</span><i/> THINGS WE’VE MADE HAPPEN</div><h2>Workshops<br/><em>and events.</em></h2></div><div className="events-aside"><p>See what students have worked on, from hands-on workshops to Exodia. Find new announcements on Instagram.</p><a href={chn.links.instagram} target="_blank" rel="noreferrer" className="arrow-link">Follow CHN on Instagram <ArrowUpRight size={16}/></a></div></div>
-    <div className="archive-bar"><div className="archive-label">BROWSE BY ACADEMIC YEAR</div><div className="year-tabs" role="group" aria-label="Event archive year">{years.map(year => <button key={year} type="button" aria-pressed={activeYear === year} className={activeYear === year ? 'active' : ''} onClick={() => {setActiveYear(year);setSelected(0);setShowArchive(false)}}>{year}</button>)}</div><span className="archive-count" aria-live="polite">{events.length} {events.length === 1 ? 'EVENT' : 'EVENTS'}</span></div>
-    <EventSpotlight events={events} selected={selected} onSelect={setSelected} onOpen={(item, trigger)=>{launch.current=trigger;setEvent(item)}}/>
+    <div className="events-heading events-heading--editorial">
+      <div><div className="section-index"><span>03</span><i/> THINGS WE’VE MADE HAPPEN</div><h2>Workshops and events.</h2></div>
+      <div className="archive-bar archive-bar--editorial"><div className="archive-label">ACADEMIC YEAR</div><div className="year-tabs" role="group" aria-label="Event archive year">{years.map(year => <button key={year} type="button" aria-pressed={activeYear === year} className={activeYear === year ? 'active' : ''} onClick={() => {setActiveYear(year);setSelected(0);setShowArchive(false)}}>{year}</button>)}</div></div>
+    </div>
+    <EventSpotlight key={activeYear} events={spotlightEvents} detailsOpen={!!event} selected={selected} onSelect={setSelected} onOpen={(item, trigger)=>{launch.current=trigger;setEvent(item)}}/>
     <div className="event-grid" id="event-results" hidden={!showArchive}>{showArchive && events.map(item => <article className="event-card" key={item.image}>
       <div className="event-image"><img src={chnImage(item.image, 720)} srcSet={chnImageSet(item.image, [360, 540, 720])} sizes="(max-width: 640px) 86vw, 370px" alt="" loading="lazy" decoding="async"/><span className="event-date">{displayDate(item)}</span></div>
       <div className="event-info"><h3>{item.title}</h3><p>{item.description}</p><button type="button" className="details-button" onClick={e => {launch.current=e.currentTarget;setEvent(item)}} aria-label={`View event details: ${item.title}`}>View details <ArrowUpRight size={15}/></button></div>
     </article>)}</div>
-    {events.length > 1 && <button className="archive-toggle" type="button" aria-expanded={showArchive} aria-controls="event-results" onClick={() => setShowArchive(open=>!open)}>{showArchive ? 'Show fewer events' : `View full ${activeYear} archive`} <ArrowRight size={17}/></button>}
+    <div className="events-bottom">{events.length > 1 && <button className="archive-toggle" type="button" aria-expanded={showArchive} aria-controls="event-results" onClick={() => setShowArchive(open=>!open)}>{showArchive ? 'Show fewer events' : `View full ${activeYear} archive`} <ArrowRight size={17}/></button>}
+      <a href={chn.links.instagram} target="_blank" rel="noreferrer" className="arrow-link">Follow CHN on Instagram <ArrowUpRight size={16}/></a>
+    </div>
     {event && <MediaDialog title={event.title} onClose={close}><div className="event-dialog">
       <img src={chnImage(event.image, 900)} alt={`${event.title} event poster`}/>
       <div><p className="dialog-kicker">{activeYear} archive · {displayDate(event)}</p><h3>{event.title}</h3><p>{event.description}</p></div>
@@ -241,13 +275,40 @@ function Events() {
 }
 
 const galleryCaptions = ['CHN community group photo', 'Students at a campus workshop', 'Inside a CHN workshop', 'Intro to Figma', 'Learning together in the lab', 'Hands-on learning at CHN', 'Salt Mango Tree session poster']
+const galleryOrder = [0, 3, 4, 1, 5, 2, 6]
+const galleryPhotos = galleryOrder.map(index => ({image: chn.gallery[index], caption: galleryCaptions[index]}))
 
 function Gallery() {
   const [active, setActive] = useState<number | null>(null)
   const rail = useRef<HTMLDivElement>(null)
+  const firstCopy = useRef<HTMLButtonElement>(null)
+  const reduced = useReducedMotion()
+  const onScreen = useOnScreen(rail)
+  const [paused, setPaused] = useState(false)
+  const [held, setHeld] = useState(false)
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
+  useEffect(() => {
+    const el=rail.current
+    const duplicate=firstCopy.current
+    if(!el||!duplicate||!onScreen||reduced||paused||held||hovered||focused||active!==null)return
+    let frame=0, last=0, position=el.scrollLeft
+    const tick=(time:number)=>{
+      if(last&&!document.hidden){
+        const end=duplicate.offsetLeft
+        position += Math.min(time-last,40)*.035
+        if(end>0&&position>=end)position%=end
+        el.scrollLeft=position
+      }
+      last=time
+      frame=requestAnimationFrame(tick)
+    }
+    frame=requestAnimationFrame(tick)
+    return ()=>cancelAnimationFrame(frame)
+  },[active,focused,held,hovered,onScreen,paused,reduced])
   const launch = useRef<HTMLButtonElement | null>(null)
-  const count = chn.gallery.length
-  const shift = (direction: number) => { const el = rail.current; if (el) el.scrollBy({left: direction * Math.min(el.clientWidth, 670)}) }
+  const count = galleryPhotos.length
+  const shift = (direction: number) => { const el = rail.current; if (el) {setPaused(true); el.scrollBy({left: direction * Math.min(el.clientWidth*.82, 450), behavior: reduced ? 'auto' : 'smooth'})} }
   const step = (direction: number) => setActive(prev => prev === null ? null : (prev + direction + count) % count)
   const close = () => {setActive(null); launch.current?.focus()}
   useEffect(() => {
@@ -259,19 +320,31 @@ function Gallery() {
     return () => window.removeEventListener('keydown',handleKey)
   }, [active, count])
   return <section className="gallery-section" id="gallery">
-    <div className="gallery-heading section-pad"><div><div className="section-index"><span>04</span><i/> MOMENTS FROM CHN</div><h2>CHN <em>in photos.</em></h2></div><div className="gallery-aside"><p>Photos from chapter workshops, events, and meetups.</p><a href={chn.links.instagram} target="_blank" rel="noreferrer" className="arrow-link">More on Instagram <ArrowUpRight size={16}/></a></div></div>
-    <div className="section-pad gallery-body">
-      <div className="gallery-controls"><span>Browse the gallery</span><div>
+    <div className="gallery-heading gallery-heading--editorial section-pad">
+      <div><div className="section-index"><span>04</span><i/> MOMENTS FROM CHN</div><h2>Made of people.<br/><em>Remembered together.</em></h2></div>
+      <div className="gallery-controls gallery-strip-controls"><div>
+        {!reduced&&<button type="button" aria-label={paused?'Play photo strip':'Pause photo strip'} onClick={()=>setPaused(value=>!value)}>{paused?<Play size={17}/>:<Pause size={17}/>}</button>}
         <button type="button" aria-label="Scroll gallery left" onClick={() => shift(-1)}><ChevronLeft size={21}/></button>
         <button type="button" aria-label="Scroll gallery right" onClick={() => shift(1)}><ChevronRight size={21}/></button>
       </div></div>
-      <div className="gallery-rail" ref={rail}>{chn.gallery.map((image,i) => <button type="button" className="gallery-tile" key={image} onClick={e => {launch.current=e.currentTarget;setActive(i)}} aria-label={`Open photo: ${galleryCaptions[i]}`}>
-        <img src={chnImage(image, 540)} srcSet={chnImageSet(image,[360,540,720])} sizes="(max-width: 640px) 76vw, 335px" alt="" loading="lazy" decoding="async"/>
-        <span>{galleryCaptions[i]} <ArrowUpRight size={16}/></span>
-      </button>)}</div>
     </div>
+    <div className="gallery-rail gallery-strip" ref={rail}
+      onPointerEnter={e=>{if(e.pointerType==='mouse')setHovered(true)}} onPointerLeave={()=>setHovered(false)}
+      onTouchStart={()=>setHeld(true)} onTouchEnd={()=>{setPaused(true);setHeld(false)}} onTouchCancel={()=>setHeld(false)}
+      onFocus={()=>setFocused(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocused(false)}}>
+      {[...galleryPhotos,...galleryPhotos].map(({image,caption},index) => {
+        const i=index%count, duplicate=index>=count
+        return <button type="button" className={`gallery-tile gallery-tile--${i%2===0?'wide':'narrow'}`} key={index} ref={index===count?firstCopy:undefined}
+          tabIndex={duplicate?-1:undefined} aria-hidden={duplicate?true:undefined}
+          onClick={e=>{launch.current=e.currentTarget;setActive(i)}} aria-label={`Open photo: ${caption}`}>
+          <img src={image} alt="" loading={duplicate?'lazy':'eager'} decoding="async"/>
+          <span>{caption} <ArrowUpRight size={16}/></span>
+        </button>
+      })}
+    </div>
+    <div className="section-pad gallery-strip-note"><span>From the CHN photo archive</span><a className="arrow-link" href={chn.links.instagram} target="_blank" rel="noreferrer">More on Instagram <ArrowUpRight size={15}/></a></div>
     {active !== null && <MediaDialog title="CHN photo gallery" onClose={close}>
-      <div className="gallery-dialog"><img src={chnImage(chn.gallery[active], 1240)} alt={galleryCaptions[active]}/><div className="gallery-dialog__footer"><p aria-live="polite">{active + 1} / {count} · {galleryCaptions[active]}</p><div className="gallery-controls"><div><button type="button" aria-label="Previous photo" onClick={() => step(-1)}><ChevronLeft size={21}/></button><button type="button" aria-label="Next photo" onClick={() => step(1)}><ChevronRight size={21}/></button></div></div></div></div>
+      <div className="gallery-dialog"><img src={chnImage(galleryPhotos[active].image, 1240)} alt={galleryPhotos[active].caption}/><div className="gallery-dialog__footer"><p aria-live="polite">{active + 1} / {count} · {galleryPhotos[active].caption}</p><div className="gallery-controls"><div><button type="button" aria-label="Previous photo" onClick={() => step(-1)}><ChevronLeft size={21}/></button><button type="button" aria-label="Next photo" onClick={() => step(1)}><ChevronRight size={21}/></button></div></div></div></div>
     </MediaDialog>}
   </section>
 }
@@ -311,18 +384,39 @@ function Team() {
   </section>
 }
 
-function Contact() {
-  return <section className="contact-section" id="contact"><div className="contact-inner section-pad">
-    <div className="section-index section-index-light"><span>06</span><i/> STAY CLOSE TO THE COMMUNITY</div>
-    <div className="contact-layout"><div><h2>Keep learning<br/><em>with us.</em></h2></div><div className="contact-copy"><p>Join the CHN Discord for campus updates, resources, networking, and community activities.</p><a href={chn.links.discord} target="_blank" rel="noreferrer" className="button button-lime">Join µLearn CHN on Discord <ArrowUpRight size={17}/></a></div></div>
-    <div className="contact-links"><span>CONNECT WITH US</span><a href={chn.links.instagram} target="_blank" rel="noreferrer"><span className="social-badge">ig</span> Instagram <ArrowUpRight size={14}/></a><a href={chn.links.linkedin} target="_blank" rel="noreferrer"><span className="social-badge">in</span> LinkedIn <ArrowUpRight size={14}/></a><a href={chn.links.email}><span className="at-icon">@</span> Email <ArrowUpRight size={14}/></a></div>
-  </div></section>
-}
-
 function Footer() {
-  return <footer className="footer"><div className="footer-main"><Wordmark/><span>{chn.college}</span><a href="#home" className="back-to-top">Back to top <ArrowUp size={14}/></a></div><div className="footer-bottom"><span>GTech µLearn CHN</span><nav aria-label="Footer navigation"><a href="#events">Events</a><a href="#gallery">Gallery</a><a href="#team">ExeCom</a></nav><a href={chn.links.app} target="_blank" rel="noreferrer">µLearn platform <ExternalLink size={12}/></a></div></footer>
+  return <footer className="chapter-footer" id="contact" aria-labelledby="footer-heading">
+    <div className="chapter-footer__inner">
+      <div className="chapter-footer__brand">
+        <a href="#home" aria-label="µLearn CHN home">µLearn CHN</a><span>{chn.college}</span>
+      </div>
+      <div className="chapter-footer__grid">
+        <div className="chapter-footer__intro">
+          <h2 id="footer-heading">See you at CHN.</h2>
+          <p>The µLearn chapter at College of Engineering Chengannur.</p>
+          <a className="chapter-footer__join" href={chn.links.discord} target="_blank" rel="noreferrer">Join CHN on Discord <ArrowUpRight size={16} aria-hidden="true"/></a>
+        </div>
+        <nav className="chapter-footer__links" aria-label="Explore CHN">
+          <h3>Explore</h3>
+          <ul><li><a href="#events">Workshops</a></li><li><a href="#gallery">Gallery</a></li><li><a href="#team">ExeCom</a></li></ul>
+        </nav>
+        <nav className="chapter-footer__links" aria-label="Connect with CHN">
+          <h3>Connect</h3>
+          <ul><li><a href={chn.links.instagram} target="_blank" rel="noreferrer">Instagram</a></li><li><a href={chn.links.linkedin} target="_blank" rel="noreferrer">LinkedIn</a></li><li><a href={chn.links.email}>Email</a></li></ul>
+        </nav>
+      </div>
+      <div className="chapter-footer__utility">
+        <span>{chn.college}</span><a href="#home">Back to top <ArrowUp size={15} aria-hidden="true"/></a>
+      </div>
+    </div>
+    <div className="chapter-footer__scene" aria-hidden="true">
+      <div className="chapter-footer__hills"/>
+      <div className="chapter-footer__wordmark">µLearn CHN</div>
+      <div className="chapter-footer__ridge"/>
+    </div>
+  </footer>
 }
 
 export default function App() {
-  return <div className="site-shell"><Header/><main><Hero/><Stats/><About/><Learning/><Events/><Gallery/><Team/><Contact/></main><Footer/></div>
+  return <div className="site-shell"><Header/><main><Hero/><Stats/><About/><Learning/><Events/><Gallery/><Team/></main><Footer/></div>
 }
