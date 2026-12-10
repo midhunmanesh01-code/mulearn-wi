@@ -196,7 +196,7 @@ function About() {
         <div>
           <p className="chn-story__eyebrow">About the campus chapter</p>
           <h2 id="chn-story-title">
-            <em>This is</em> <span>μLearn CHN.</span>
+            <em>This is</em> <span><span className="chn-story__mu">μ</span>Learn CHN.</span>
           </h2>
         </div>
 
@@ -602,7 +602,7 @@ function Footer() {
   return <footer className="chapter-footer" id="contact" aria-labelledby="footer-heading">
     <div className="chapter-footer__inner">
       <div className="chapter-footer__brand">
-        <a href="#home" aria-label="µLearn CHN home">µLearn CHN</a><span>{chn.college}</span>
+        <a href="#home" aria-label="µLearn CHN home"><span className="chapter-footer__brand-mu">µ</span>Learn CHN</a><span>{chn.college}</span>
       </div>
       <div className="chapter-footer__grid">
         <div className="chapter-footer__intro">
@@ -631,7 +631,7 @@ function Footer() {
   </footer>
 }
 
-function ChapterOpening() {
+function ChapterMain() {
   const heroLayer = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
@@ -644,12 +644,18 @@ function ChapterOpening() {
     return () => observer.disconnect()
   }, [])
 
-  return <div className="chapter-opening" id="home">
+  return <main className="chapter-opening" id="home">
     <div className="chapter-opening__hero" ref={heroLayer}><Hero/></div>
-    <About/>
-  </div>
+    <div className="chapter-opening__content">
+      <About/>
+      <Learning/>
+      <Events/>
+      <Gallery/>
+      <Team/>
+    </div>
+  </main>
 }
 
 export default function App() {
-  return <div className="site-shell"><Header/><main><ChapterOpening/><Learning/><Events/><Gallery/><Team/></main><Footer/></div>
+  return <div className="site-shell"><Header/><ChapterMain/><Footer/></div>
 }

@@ -4,7 +4,17 @@
   html[data-chn-scrollbar]::-webkit-scrollbar { display: none; }
 }
 
+/* Tint only the native viewport scrollbar; inner scrollers keep their defaults. */
+@media (max-width: 760px), (any-pointer: coarse) {
+  @media not (forced-colors: active) {
+    html:not([data-chn-scrollbar]) { scrollbar-color: var(--chapter-mu-accent, #7954bd) transparent; }
+    html:not([data-chn-scrollbar]) body { scrollbar-color: auto; }
+  }
+}
+
 .chapter-scrollbar {
+  --rail-width: 4px;
+  --rail-edge: 5px;
   position: fixed;
   z-index: 75;
   inset: 9px 0 9px auto;
@@ -18,40 +28,50 @@ html[data-chn-intro='playing'] .chapter-scrollbar,
 html:has(dialog[open]) .chapter-scrollbar { display: none; }
 
 .chapter-scrollbar::before,
-.chapter-scrollbar__thumb::before {
-  content: '';
+.chapter-scrollbar__fill {
   position: absolute;
-  inset: 0 4px 0 auto;
-  width: 5px;
+  inset: 0 var(--rail-edge) 0 auto;
+  width: var(--rail-width);
   border-radius: 6px;
+  pointer-events: none;
+  transition: width 160ms ease, right 160ms ease;
 }
 
 .chapter-scrollbar::before {
-  background: rgb(94 67 119 / 16%);
-  opacity: 0;
-  transition: opacity 160ms ease-out;
+  content: '';
+  background: rgb(126 105 150 / 30%);
+  box-shadow: 0 0 0 1px rgb(250 245 255 / 35%);
+}
+
+.chapter-scrollbar__fill {
+  background: #8562b3;
+  transform: scaleY(0);
+  transform-origin: top;
 }
 
 .chapter-scrollbar__thumb {
   position: absolute;
   inset: 0 0 auto;
+  height: 10px;
   cursor: grab;
 }
 
 .chapter-scrollbar__thumb::before {
+  content: '';
+  position: absolute;
+  inset: 0 3px 0 auto;
+  width: 8px;
+  border-radius: 6px;
   background: #674b85;
-  box-shadow: 0 0 0 1px rgb(251 246 255 / 70%);
-  transition: width 160ms ease-out, background-color 160ms ease-out;
+  box-shadow: 0 0 0 1px rgb(251 246 255 / 80%);
 }
 
-.chapter-scrollbar:is(:hover, :focus-visible, [data-dragging])::before { opacity: 1; }
-.chapter-scrollbar:is(:hover, :focus-visible, [data-dragging]) .chapter-scrollbar__thumb::before { width: 7px; background: #4a3066; }
+.chapter-scrollbar:is(:hover, :focus-visible, [data-dragging]) { --rail-width: 6px; --rail-edge: 4px; }
 .chapter-scrollbar[data-dragging] .chapter-scrollbar__thumb { cursor: grabbing; }
 .chapter-scrollbar:focus-visible { outline-offset: -2px; }
 
 @media (pointer: coarse) {
   .chapter-scrollbar { width: 20px; }
-  .chapter-scrollbar__thumb::before { width: 4px; }
 }
 
 @media (forced-colors: active) {
@@ -60,5 +80,5 @@ html:has(dialog[open]) .chapter-scrollbar { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .chapter-scrollbar::before,
-  .chapter-scrollbar__thumb::before { transition: none; }
+  .chapter-scrollbar__fill { transition: none; }
 }
