@@ -113,3 +113,30 @@
   .chapter-hero__actions { margin-top: 17px; }
   .chapter-hero__actions a { font-size: 14px; }
 }
+
+/* Fit the desktop composition below the navbar, even on short laptop windows. */
+@media (min-width: 761px) {
+  .chapter-hero {
+    --chapter-hero-nav-height: 80px;
+    --chapter-hero-inset: clamp(22px, 4.5svh, 52px);
+    --chapter-hero-screen: calc(100svh - var(--chapter-hero-nav-height));
+  }
+
+  .chapter-hero__inner {
+    min-height: min(clamp(520px, 49vw, 710px), var(--chapter-hero-screen));
+    padding-block: var(--chapter-hero-inset);
+  }
+
+  .chapter-hero__art {
+    width: min(100%, 540px, max(240px, calc(var(--chapter-hero-screen) - 2 * var(--chapter-hero-inset) - 18px)));
+  }
+
+  .chapter-hero__copy {
+    position: relative;
+    top: -8px;
+  }
+}
+
+@media (761px <= width <= 940px) {
+  .chapter-hero { --chapter-hero-nav-height: 68px; }
+}
