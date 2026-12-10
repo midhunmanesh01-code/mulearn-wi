@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import {
   ArrowDownRight, ArrowRight, ArrowUpRight, ArrowUp, BookOpen, ChevronDown,
@@ -39,31 +39,70 @@ function Wordmark({ inverse = false }: { inverse?: boolean }) {
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [compact, setCompact] = useState(() => window.scrollY > 88)
+  const [activeHref, setActiveHref] = useState(() => window.location.hash || '#home')
+  const reduceMotion = useReducedMotion()
   const nav = [
+    { href: '#home', label: 'Home' },
     { href: '#about', label: 'About' },
     { href: '#learning', label: 'Learning' },
     { href: '#events', label: 'Events' },
     { href: '#team', label: 'Our team' },
   ]
+
+  useEffect(() => {
+    const updateCompact = () => setCompact(wasCompact => window.scrollY > (wasCompact ? 56 : 88))
+    window.addEventListener('scroll', updateCompact, { passive: true })
+    return () => window.removeEventListener('scroll', updateCompact)
+  }, [])
+  useEffect(() => {
+    if (!menuOpen) return
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setMenuOpen(false) }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [menuOpen])
+  useEffect(() => {
+    const syncActiveLink = () => setActiveHref(window.location.hash || '#home')
+    window.addEventListener('hashchange', syncActiveLink)
+    return () => window.removeEventListener('hashchange', syncActiveLink)
+  }, [])
+  const closeMenu = () => setMenuOpen(false)
+
   return (
-    <header className="header">
-      <div className="header-topline"><span>GTECH µLEARN CAMPUS CHAPTER</span><span>COLLEGE OF ENGINEERING CHENGANNUR</span></div>
-      <div className="header-main">
-        <Wordmark />
-        <nav className="nav-desktop" aria-label="Main navigation">{nav.map(item => <a key={item.href} href={item.href}>{item.label}</a>)}</nav>
-        <a className="nav-join" href={chn.links.discord} target="_blank" rel="noreferrer">Join the community <ArrowUpRight size={15}/></a>
-        <button className="nav-toggle" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
-      </div>
-      <AnimatePresence>
-        {menuOpen && <motion.nav className="nav-mobile" aria-label="Mobile navigation" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: .25 }}>
-          {nav.map(item => <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>{item.label}<ArrowUpRight size={16}/></a>)}
-          <a className="nav-mobile-join" href={chn.links.discord} target="_blank" rel="noreferrer">Join µLearn CHN <ArrowRight size={16}/></a>
-        </motion.nav>}
-      </AnimatePresence>
-    </header>
+    <>
+      <header className={`site-header${compact ? ' site-header--compact' : ''}`}>
+        <motion.nav className={`navbar${compact ? ' navbar--compact' : ''}`} aria-label="Main navigation" animate={{ borderRadius: compact ? 14 : 0 }} transition={{ duration: reduceMotion ? 0 : .35, ease: [0.22, 1, 0.36, 1] }}>
+          <div className="navbar__row">
+            <a className="navbar-brand" href="#home" onClick={closeMenu} aria-label="µLearn CHN home">
+              <span className="navbar-brand__symbol">µ</span><span className="navbar-brand__name">Learn</span>
+              <span className="navbar-brand__chapter"><b>CHN</b><small>Campus Chapter</small></span>
+            </a>
+            <div className="navbar__links" aria-label="Primary">
+              {nav.map(item => <a className={`navbar-link${activeHref === item.href ? ' navbar-link--active' : ''}`} href={item.href} key={item.href} aria-current={activeHref === item.href ? 'location' : undefined}>{item.label}</a>)}
+            </div>
+            <div className="navbar__actions navbar__actions--desktop">
+              <a className="navbar-join" href={chn.links.discord} target="_blank" rel="noreferrer"><span>Join µLearn</span><ArrowUpRight size={16} aria-hidden="true"/></a>
+            </div>
+            <div className="navbar__actions navbar__actions--mobile">
+              <button className="navbar-toggle" type="button" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={menuOpen} aria-controls="mobile-navigation" onClick={() => setMenuOpen(open => !open)}>
+                <AnimatePresence mode="wait" initial={false}><motion.span key={menuOpen ? 'close' : 'open'} className="navbar-toggle__icon" initial={reduceMotion ? false : { opacity: 0, rotate: -25, scale: .85 }} animate={{ opacity: 1, rotate: 0, scale: 1 }} exit={reduceMotion ? { opacity: 1 } : { opacity: 0, rotate: 25, scale: .85 }} transition={{ duration: reduceMotion ? 0 : .14 }} aria-hidden="true">{menuOpen ? <X size={20}/> : <Menu size={20}/>}</motion.span></AnimatePresence>
+              </button>
+            </div>
+          </div>
+        </motion.nav>
+        <AnimatePresence initial={false}>
+          {menuOpen && <motion.div id="mobile-navigation" className="mobile-menu" aria-label="Mobile navigation" initial={reduceMotion ? false : { opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={reduceMotion ? { opacity: 1, height: 'auto' } : { opacity: 0, height: 0 }} transition={{ duration: reduceMotion ? 0 : .2, ease: 'easeOut' }}>
+            <div className="mobile-menu__content">
+              {nav.map(item => <a className={`mobile-menu__link${activeHref === item.href ? ' mobile-menu__link--active' : ''}`} href={item.href} key={item.href} onClick={closeMenu} aria-current={activeHref === item.href ? 'location' : undefined}>{item.label}<ArrowUpRight size={15}/></a>)}
+              <a className="navbar-join mobile-menu__join" href={chn.links.discord} target="_blank" rel="noreferrer" onClick={closeMenu}>Join µLearn CHN <ArrowUpRight size={16}/></a>
+            </div>
+          </motion.div>}
+        </AnimatePresence>
+      </header>
+      <div className="site-header-spacer" aria-hidden="true" />
+    </>
   )
 }
-
 function Hero() {
   const reduced = useReducedMotion()
   const heroImages = [chn.gallery[0], chn.gallery[1], chn.gallery[2]]
