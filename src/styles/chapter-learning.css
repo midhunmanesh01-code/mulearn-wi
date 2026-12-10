@@ -129,7 +129,7 @@
   .chapter-learning__figure--mobile, .chapter-learning__picker { display: block; }
   .chapter-learning__figure img { height: auto; aspect-ratio: 1.88; object-position: center 80%; }
   .chapter-learning__caption { font-size: 11px; padding-block: 3px 10px; }
-  .chapter-learning__picker label {
+  .chapter-learning__picker-label {
     display: block;
     margin-bottom: 7px;
     color: #61466e;
@@ -137,18 +137,67 @@
     letter-spacing: .08em;
     text-transform: uppercase;
   }
-  .chapter-learning__picker select {
+  .chapter-learning__picker-trigger {
     width: 100%;
-    min-height: 49px;
-    padding-inline: 12px;
-    border: 1px solid #b9a9c2;
-    border-radius: 6px;
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 13px;
+    border: 1px solid #c5b4d0;
+    border-radius: 8px;
     background: #fcf9f5;
-    color: #24182d;
+    color: #2e1a3d;
+    text-align: start;
     font: 750 16px 'Manrope', sans-serif;
+    cursor: pointer;
   }
+  .chapter-learning__picker-trigger[aria-expanded='true'] { border-color: #8d64ad; background: #f5eef8; }
+  .chapter-learning__picker-trigger svg { flex: none; color: #623e87; }
+  .chapter-learning__picker-trigger[aria-expanded='true'] svg { transform: rotate(180deg); }
+  .chapter-learning__picker-options {
+    margin-top: 6px;
+    padding: 4px;
+    border: 1px solid #dfcfe6;
+    border-radius: 9px;
+    background: #fcf9f5;
+  }
+  .chapter-learning__picker-options button {
+    width: 100%;
+    min-height: 44px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #382a42;
+    text-align: start;
+    font: 650 14px 'Manrope', sans-serif;
+    cursor: pointer;
+  }
+  .chapter-learning__picker-options button:hover { background: #f3ebf7; }
+  .chapter-learning__picker-options button[aria-pressed='true'] {
+    background: #ede1f5;
+    color: #4b2c68;
+    font-weight: 800;
+  }
+  .chapter-learning__picker-options svg { flex: none; }
   .chapter-learning__controls { padding-bottom: 16px; }
   .chapter-learning__details { display: block; padding-top: 11px; }
   .chapter-learning__details h3 { display: none; }
   .chapter-learning__details a { font-size: 14px; }
+}
+
+
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .chapter-learning__picker-trigger svg { transition: transform 180ms ease; }
+  .chapter-learning__picker-options:not([hidden]) { animation: chapter-picker-in 160ms ease-out both; }
+}
+@keyframes chapter-picker-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
 }

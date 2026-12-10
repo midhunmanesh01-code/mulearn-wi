@@ -1,0 +1,22 @@
+/* Keep poster navigation alongside its details instead of taking a separate row. */
+.event-spotlight { grid-template-areas: "copy stage"; }
+.spotlight-stage { height: clamp(278px, 29.5vw, 380px); }
+.spotlight-stage .spotlight-poster { width: 33%; }
+.spotlight-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: 16px;
+}
+.spotlight-current .spotlight-actions .spotlight-details { margin: 0; min-height: 44px; }
+.spotlight-steppers { display: flex; gap: 5px; }
+.spotlight-steppers .spotlight-arrow { min-width: 44px; min-height: 44px; padding: 0; }
+
+@media (max-width: 760px) {
+  .event-spotlight { grid-template-areas: "stage" "copy"; gap: 5px; }
+  .spotlight-stage { height: clamp(237px, 57vw, 360px); }
+  .spotlight-stage .spotlight-poster { width: clamp(142px, 57%, 260px); }
+  .spotlight-current { min-height: 0; }
+  .spotlight-actions { justify-content: space-between; margin-top: 11px; }
+}

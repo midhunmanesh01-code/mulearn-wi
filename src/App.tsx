@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import {
-  ArrowRight, ArrowUpRight, ArrowUp, ChevronLeft, ChevronRight,
+  ArrowRight, ArrowUpRight, ArrowUp, Check, ChevronDown, ChevronLeft, ChevronRight,
   Menu, Pause, Play, X,
 } from 'lucide-react'
 import { chn, chnImage, chnImageSet, type ChnEvent } from '@/config/chn'
@@ -10,6 +10,7 @@ import './styles/chapter-hero.css'
 import './styles/chapter-interactions.css'
 import './styles/chapter-about.css'
 import './styles/chapter-learning.css'
+import './styles/chapter-events.css'
 
 const years = Object.keys(chn.events) as (keyof typeof chn.events)[]
 
@@ -201,7 +202,25 @@ function LearningPhoto({ mobile = false }: { mobile?: boolean }) {
 
 function Learning() {
   const [activeCircle, setActiveCircle] = useState('DESIGN')
+  const [pickerOpen, setPickerOpen] = useState(false)
+  const pickerRef = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
   const circle = interestGroups.find(group => group.short === activeCircle) ?? interestGroups[0]
+
+  useEffect(() => {
+    if (!pickerOpen) return
+    const closeOutside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !pickerRef.current?.contains(event.target)) setPickerOpen(false)
+    }
+    const desktop = window.matchMedia('(min-width: 761px)')
+    const closeOnDesktop = () => { if (desktop.matches) setPickerOpen(false) }
+    document.addEventListener('pointerdown', closeOutside)
+    desktop.addEventListener('change', closeOnDesktop)
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside)
+      desktop.removeEventListener('change', closeOnDesktop)
+    }
+  }, [pickerOpen])
 
   return (
     <section className="chapter-learning" id="learning" aria-labelledby="chapter-learning-title">
@@ -227,11 +246,56 @@ function Learning() {
             </button>
           ))}
         </div>
-        <div className="chapter-learning__picker">
-          <label htmlFor="chapter-learning-circle">Choose a circle</label>
-          <select id="chapter-learning-circle" value={circle.short} onChange={event => setActiveCircle(event.target.value)}>
-            {interestGroups.map(group => <option key={group.short} value={group.short}>{group.name}</option>)}
-          </select>
+        <div
+          className="chapter-learning__picker"
+          ref={pickerRef}
+          onBlur={event => {
+            if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setPickerOpen(false)
+          }}
+          onKeyDown={event => {
+            if (event.key !== 'Escape' || !pickerOpen) return
+            event.preventDefault()
+            setPickerOpen(false)
+            triggerRef.current?.focus()
+          }}
+        >
+          <span id="chapter-learning-picker-label" className="chapter-learning__picker-label">Choose a circle</span>
+          <button
+            type="button"
+            className="chapter-learning__picker-trigger"
+            ref={triggerRef}
+            aria-expanded={pickerOpen}
+            aria-controls="chapter-learning-picker-options"
+            aria-labelledby="chapter-learning-picker-label chapter-learning-picker-value"
+            onClick={() => setPickerOpen(open => !open)}
+          >
+            <span id="chapter-learning-picker-value">{circle.name}</span>
+            <ChevronDown size={19} aria-hidden="true"/>
+          </button>
+          <div
+            id="chapter-learning-picker-options"
+            className="chapter-learning__picker-options"
+            role="group"
+            aria-labelledby="chapter-learning-picker-label"
+            hidden={!pickerOpen}
+          >
+            {interestGroups.map(group => (
+              <button
+                type="button"
+                key={group.short}
+                aria-pressed={group.short === circle.short}
+                aria-controls="chapter-learning-details"
+                onClick={() => {
+                  setActiveCircle(group.short)
+                  setPickerOpen(false)
+                  triggerRef.current?.focus()
+                }}
+              >
+                <span>{group.name}</span>
+                {group.short === circle.short && <Check size={17} aria-hidden="true"/>}
+              </button>
+            ))}
+          </div>
         </div>
         <div className="chapter-learning__details" id="chapter-learning-details">
           <div aria-live="polite" aria-atomic="true">
@@ -300,27 +364,33 @@ function EventSpotlight({ events, selected, onSelect, onOpen, detailsOpen }: {
   const spotlight = useRef<HTMLDivElement>(null)
   const visible = useOnScreen(spotlight)
   const reduced = useReducedMotion()
-  const [paused, setPaused] = useState(false)
+  const [previewSteps, setPreviewSteps] = useState(0)
+  const [interacted, setInteracted] = useState(false)
   const [hover, setHover] = useState(false)
   const [focus, setFocus] = useState(false)
   const current = events[selected]
-  const playing = !reduced && !paused && !hover && !focus && !detailsOpen && events.length > 1 && visible
+  const playing = !reduced && !interacted && previewSteps < 2 && !hover && !focus && !detailsOpen && events.length > 1 && visible
   useEffect(() => {
     if (!playing) return
-    const timer = window.setInterval(() => {
-      if (!document.hidden) onSelect((selected + 1) % events.length)
-    }, 5300)
-    return () => window.clearInterval(timer)
+    const timer = window.setTimeout(() => {
+      if (document.hidden) {
+        setInteracted(true)
+        return
+      }
+      setPreviewSteps(steps => steps + 1)
+      onSelect((selected + 1) % events.length)
+    }, 2200)
+    return () => window.clearTimeout(timer)
   }, [playing, selected, events.length, onSelect])
-  const shift = (direction: number) => {setPaused(true); onSelect((selected + direction + events.length) % events.length)}
-  const open = (event: ChnEvent, button: HTMLButtonElement) => {setPaused(true); onOpen(event,button)}
+  const shift = (direction: number) => {setInteracted(true); onSelect((selected + direction + events.length) % events.length)}
+  const open = (event: ChnEvent, button: HTMLButtonElement) => {setInteracted(true); onOpen(event,button)}
   const selection = events.map((event,i)=>{
     let offset=(i-selected+events.length)%events.length
     if(offset>events.length/2) offset-=events.length
     return {event,i,offset}
   }).filter(item=>Math.abs(item.offset)<=2)
   return <div className="event-spotlight" ref={spotlight} role="region" aria-label="Event spotlight"
-    onFocus={e=>setFocus(!(e.target as HTMLElement).closest('.spotlight-status'))} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocus(false)}} onKeyDown={e=>{
+    onFocus={()=>setFocus(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocus(false)}} onKeyDown={e=>{
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();shift(e.key==='ArrowLeft'?-1:1)}
   }}>
     <div className={`spotlight-stage${events.length===1?' spotlight-stage--single':''}`}
@@ -329,21 +399,24 @@ function EventSpotlight({ events, selected, onSelect, onOpen, detailsOpen }: {
       onTouchEnd={e=>{const start=touchStart.current;touchStart.current=null;if(start!==null&&Math.abs(start-e.changedTouches[0].clientX)>32)shift(start>e.changedTouches[0].clientX?1:-1)}}>
       {selection.map(({event,i,offset})=><button type="button" key={event.image} className="spotlight-poster"
         data-offset={offset} aria-label={offset===0?`View event details: ${event.title}`:`Show event: ${event.title}`} aria-current={offset===0?'true':undefined}
-        onClick={e=>{if(offset===0)open(event,e.currentTarget);else{setPaused(true);onSelect(i)}}}>
+        onClick={e=>{if(offset===0)open(event,e.currentTarget);else{setInteracted(true);onSelect(i)}}}>
         <img src={event.image} alt="" loading="lazy" decoding="async"/>
         <span>{event.title}</span>
       </button>)}
     </div>
-    <div className="spotlight-current" aria-live={playing ? 'off' : 'polite'}>
-      <p>{displayDate(current)}</p><h3>{current.title}</h3><p>{current.description}</p>
-      <button type="button" className="spotlight-details" onClick={e=>open(current,e.currentTarget)}>Event details <ArrowUpRight size={16}/></button>
-    </div>
-    <div className="spotlight-controls spotlight-status">
-      {events.length>1&&!reduced&&<button className="spotlight-arrow" type="button" aria-label={paused?'Play slideshow':'Pause slideshow'} onClick={()=>setPaused(value=>!value)}>{paused?<Play size={17}/>:<Pause size={17}/>}</button>}
-      <div className="spotlight-progress" role="progressbar" aria-label="Position in event carousel" aria-valuemin={1} aria-valuemax={events.length} aria-valuenow={selected+1}><span style={{width:`${(selected+1)*100/events.length}%`}}/></div>
-      <span className="spotlight-position" aria-hidden="true">{String(selected+1).padStart(2,'0')} / {String(events.length).padStart(2,'0')}</span>
-      <button className="spotlight-arrow" type="button" aria-label="Previous event" disabled={events.length===1} onClick={()=>shift(-1)}><ChevronLeft size={20}/></button>
-      <button className="spotlight-arrow" type="button" aria-label="Next event" disabled={events.length===1} onClick={()=>shift(1)}><ChevronRight size={20}/></button>
+    <div className="spotlight-current">
+      <div className="spotlight-summary" aria-live={previewSteps < 2 && !interacted && !reduced ? 'off' : 'polite'}>
+        <p>{displayDate(current)}</p><h3>{current.title}</h3><p>{current.description}</p>
+      </div>
+      <div className="spotlight-actions">
+        <button type="button" className="spotlight-details" onClick={e=>open(current,e.currentTarget)}>
+          Event details <ArrowUpRight size={16} aria-hidden="true"/>
+        </button>
+        {events.length > 1 && <div className="spotlight-steppers" role="group" aria-label="Browse event posters">
+          <button className="spotlight-arrow" type="button" aria-label="Previous event" onClick={()=>shift(-1)}><ChevronLeft size={20} aria-hidden="true"/></button>
+          <button className="spotlight-arrow" type="button" aria-label="Next event" onClick={()=>shift(1)}><ChevronRight size={20} aria-hidden="true"/></button>
+        </div>}
+      </div>
     </div>
   </div>
 }
