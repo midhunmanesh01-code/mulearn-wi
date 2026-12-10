@@ -1,0 +1,154 @@
+.chapter-learning {
+  background: #f8f4ef;
+  color: #24182d;
+}
+
+.chapter-learning__inset {
+  width: min(1180px, calc(100% - 64px));
+  margin-inline: auto;
+}
+
+.chapter-learning__heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: end;
+  gap: clamp(24px, 5vw, 68px);
+  padding-block: clamp(38px, 5.2vw, 74px) clamp(23px, 3vw, 37px);
+}
+
+.chapter-learning__kicker {
+  margin: 0 0 12px;
+  color: #644582;
+  font: 650 11px/1.45 'DM Mono', monospace;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+
+.chapter-learning__kicker span { margin-inline: .35em; }
+
+.chapter-learning h2 {
+  margin: 0;
+  color: #24182d;
+  font: 800 clamp(44px, 5.8vw, 78px)/.98 'Manrope', 'DM Sans', sans-serif;
+  letter-spacing: -.065em;
+}
+
+.chapter-learning__heading > p {
+  max-width: 37ch;
+  margin: 0 0 1px;
+  color: #514558;
+  font-size: clamp(15px, 1.42vw, 17px);
+  line-height: 1.62;
+}
+
+.chapter-learning__figure { margin: 0; }
+.chapter-learning__figure--mobile { display: none; }
+
+.chapter-learning__figure img {
+  display: block;
+  width: 100%;
+  height: clamp(280px, 30vw, 425px);
+  object-fit: cover;
+  object-position: center 82%;
+  background: #e9e0d9;
+}
+
+.chapter-learning__caption {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  color: #53465c;
+  font-size: 12px;
+}
+
+.chapter-learning__caption a,
+.chapter-learning__details a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  color: #563282;
+  font-weight: 750;
+}
+
+.chapter-learning__caption a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.chapter-learning__controls { padding-bottom: clamp(30px, 4.8vw, 66px); }
+
+.chapter-learning__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(16px, 2.65vw, 36px);
+  border-bottom: 1px solid #d4cad4;
+}
+
+.chapter-learning__tabs button {
+  min-height: 52px;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: #594963;
+  cursor: pointer;
+  font: 750 14px 'Manrope', 'DM Sans', sans-serif;
+}
+
+.chapter-learning__tabs button:hover { color: #452360; }
+.chapter-learning__tabs button[aria-pressed='true'] { color: #4b2773; border-bottom-color: #7652a2; }
+.chapter-learning__picker { display: none; }
+
+.chapter-learning__details {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 25px;
+  padding-top: 19px;
+}
+
+.chapter-learning__details h3 {
+  margin: 0 0 5px;
+  color: #24182d;
+  font: 800 clamp(23px, 2.2vw, 31px)/1.1 'Manrope', sans-serif;
+  letter-spacing: -.032em;
+}
+
+.chapter-learning__details p { margin: 0; color: #514658; font-size: 15px; line-height: 1.55; }
+.chapter-learning__details a { text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
+.chapter-learning__details a:hover { color: #71429f; }
+
+@media (max-width: 760px) {
+  .chapter-learning__inset { width: min(520px, calc(100% - 40px)); }
+  .chapter-learning__heading { display: block; padding-block: 32px 20px; }
+  .chapter-learning__kicker { margin-bottom: 8px; font-size: 10px; }
+  .chapter-learning h2 { font-size: clamp(37px, 11.25vw, 55px); }
+  .chapter-learning__heading > p { margin-top: 12px; font-size: 15px; }
+  .chapter-learning__figure--desktop, .chapter-learning__tabs { display: none; }
+  .chapter-learning__figure--mobile, .chapter-learning__picker { display: block; }
+  .chapter-learning__figure img { height: auto; aspect-ratio: 1.88; object-position: center 80%; }
+  .chapter-learning__caption { font-size: 11px; padding-block: 3px 10px; }
+  .chapter-learning__picker label {
+    display: block;
+    margin-bottom: 7px;
+    color: #61466e;
+    font: 800 10px 'Manrope', sans-serif;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .chapter-learning__picker select {
+    width: 100%;
+    min-height: 49px;
+    padding-inline: 12px;
+    border: 1px solid #b9a9c2;
+    border-radius: 6px;
+    background: #fcf9f5;
+    color: #24182d;
+    font: 750 16px 'Manrope', sans-serif;
+  }
+  .chapter-learning__controls { padding-bottom: 16px; }
+  .chapter-learning__details { display: block; padding-top: 11px; }
+  .chapter-learning__details h3 { display: none; }
+  .chapter-learning__details a { font-size: 14px; }
+}

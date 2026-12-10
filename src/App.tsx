@@ -1,23 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import {
-  ArrowRight, ArrowUpRight, ArrowUp, BookOpen, ChevronLeft, ChevronRight,
-  Code2, Menu, Network, Pause, Play, Shield, Sparkles, X,
+  ArrowRight, ArrowUpRight, ArrowUp, ChevronLeft, ChevronRight,
+  Menu, Pause, Play, X,
 } from 'lucide-react'
 import { chn, chnImage, chnImageSet, type ChnEvent } from '@/config/chn'
 import { ExeComRope, type ChnPerson } from '@/components/ExeComRope'
 import './styles/chapter-hero.css'
 import './styles/chapter-interactions.css'
 import './styles/chapter-about.css'
+import './styles/chapter-learning.css'
 
 const years = Object.keys(chn.events) as (keyof typeof chn.events)[]
 
 const interestGroups = [
-  { name: 'Artificial intelligence', short: 'AI', detail: 'Build with models and learn how to evaluate what they produce.', icon: Network },
-  { name: 'UI / UX', short: 'DESIGN', detail: 'Practise wireframing, prototyping, and giving design feedback.', icon: BookOpen },
-  { name: 'Cybersecurity', short: 'SECURITY', detail: 'Explore security fundamentals and safe hands-on practice.', icon: Shield },
-  { name: 'Web development', short: 'WEB', detail: 'Build for the web and get feedback on real projects.', icon: Code2 },
-  { name: 'Entrepreneurship', short: 'STARTUPS', detail: 'Develop ideas and practise explaining the problem they solve.', icon: Sparkles },
+  { name: 'Artificial intelligence', short: 'AI', detail: 'Build with models and learn how to evaluate what they produce.' },
+  { name: 'UI / UX', short: 'DESIGN', detail: 'Practise wireframing, prototyping, and giving design feedback.' },
+  { name: 'Cybersecurity', short: 'SECURITY', detail: 'Explore security fundamentals and safe hands-on practice.' },
+  { name: 'Web development', short: 'WEB', detail: 'Build for the web and get feedback on real projects.' },
+  { name: 'Entrepreneurship', short: 'STARTUPS', detail: 'Develop ideas and practise explaining the problem they solve.' },
 ]
 
 const chapterNav = [
@@ -186,17 +187,65 @@ function About() {
 }
 
 
+function LearningPhoto({ mobile = false }: { mobile?: boolean }) {
+  return (
+    <figure className={`chapter-learning__figure chapter-learning__figure--${mobile ? 'mobile' : 'desktop'}`}>
+      <img src={chn.gallery[4]} alt="Students working together in a CHN computer lab." width={1200} height={900} loading="lazy" decoding="async"/>
+      <figcaption className="chapter-learning__caption chapter-learning__inset">
+        <span>Students at a CHN workshop</span>
+        <a href="#gallery">Chapter gallery <ArrowUpRight size={14} aria-hidden="true"/></a>
+      </figcaption>
+    </figure>
+  )
+}
+
 function Learning() {
-  return <section className="learning-section" id="learning">
-    <div className="learning-inner section-pad">
-      <div className="learning-header">
-        <div><div className="section-index section-index-light"><span>02</span><i/> FIND YOUR PEOPLE</div><h2>Explore learning<br/><em>circles.</em></h2></div>
-        <div className="learning-intro"><p>Learning circles are small groups for practising a skill together. Pick a topic and ask CHN on Discord about the groups currently meeting.</p><a className="arrow-link arrow-link-light" href={chn.links.learningCircles} target="_blank" rel="noreferrer">Browse µLearn circles <ArrowUpRight size={16}/></a></div>
+  const [activeCircle, setActiveCircle] = useState('DESIGN')
+  const circle = interestGroups.find(group => group.short === activeCircle) ?? interestGroups[0]
+
+  return (
+    <section className="chapter-learning" id="learning" aria-labelledby="chapter-learning-title">
+      <div className="chapter-learning__heading chapter-learning__inset">
+        <div>
+          <p className="chapter-learning__kicker">02 <span aria-hidden="true">/</span> μLearn CHN</p>
+          <h2 id="chapter-learning-title">Learning circles</h2>
+        </div>
+        <p>Practise a skill with other students at CHN. Pick a circle to see what you’ll work on.</p>
       </div>
-      <div className="ig-grid">{interestGroups.map(group => {const Icon = group.icon; return <article key={group.name} className="ig-card"><div className="ig-card-top"><span className="ig-icon"><Icon size={19}/></span><span className="ig-code">{group.short}</span></div><h3>{group.name}</h3><p>{group.detail}</p></article>})}</div>
-      <div className="learning-bottom"><a href={chn.links.discord} target="_blank" rel="noreferrer">Ask CHN about interest groups <ArrowRight size={17}/></a></div>
-    </div>
-  </section>
+      <LearningPhoto />
+      <div className="chapter-learning__controls chapter-learning__inset">
+        <div className="chapter-learning__tabs" role="group" aria-label="Choose a learning circle">
+          {interestGroups.map(group => (
+            <button
+              type="button"
+              key={group.short}
+              aria-pressed={group.short === circle.short}
+              aria-controls="chapter-learning-details"
+              onClick={() => setActiveCircle(group.short)}
+            >
+              {group.name}
+            </button>
+          ))}
+        </div>
+        <div className="chapter-learning__picker">
+          <label htmlFor="chapter-learning-circle">Choose a circle</label>
+          <select id="chapter-learning-circle" value={circle.short} onChange={event => setActiveCircle(event.target.value)}>
+            {interestGroups.map(group => <option key={group.short} value={group.short}>{group.name}</option>)}
+          </select>
+        </div>
+        <div className="chapter-learning__details" id="chapter-learning-details">
+          <div aria-live="polite" aria-atomic="true">
+            <h3>{circle.name}</h3>
+            <p>{circle.detail}</p>
+          </div>
+          <a href={chn.links.discord} target="_blank" rel="noreferrer">
+            Ask CHN on Discord <ArrowUpRight size={15} aria-hidden="true"/>
+          </a>
+        </div>
+      </div>
+      <LearningPhoto mobile />
+    </section>
+  )
 }
 
 const months = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun']
