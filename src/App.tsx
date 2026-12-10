@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import {
   ArrowRight, ArrowUpRight, ArrowUp, BookOpen, ChevronLeft, ChevronRight,
   Code2, Menu, Network, Pause, Play, Shield, Sparkles, X,
@@ -145,24 +145,9 @@ function Hero() {
 }
 
 function About() {
-  const sectionRef = useRef<HTMLElement>(null)
-  const reduceMotion = useReducedMotion()
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start 98%', 'start 26%'],
-  })
-  const backLift = useTransform(scrollYProgress, [0, 1], [10, 0])
-  const photoLift = useTransform(scrollYProgress, [0, 1], [43, 0])
-  const copyLift = useTransform(scrollYProgress, [0, 1], [26, 0])
-  const topCrop = useTransform(scrollYProgress, [0, 1], ['inset(9% 0 0 0)', 'inset(0% 0 0 0)'])
-
   return (
-    <section id="about" className="chn-story" ref={sectionRef} aria-labelledby="chn-story-title">
-      <motion.div className="chn-story__underlay" aria-hidden="true" style={reduceMotion ? undefined : { y: backLift }} />
-      <motion.div
-        className="chn-story__photo"
-        style={reduceMotion ? undefined : { y: photoLift, clipPath: topCrop }}
-      >
+    <section id="about" className="chn-story" aria-labelledby="chn-story-title">
+      <div className="chn-story__photo">
         <img
           src={chn.gallery[0]}
           width={1200}
@@ -171,12 +156,9 @@ function About() {
           decoding="async"
           alt="Students outside College of Engineering Chengannur holding the Exodia letters."
         />
-      </motion.div>
+      </div>
 
-      <motion.div
-        className="chn-story__body"
-        style={reduceMotion ? undefined : { y: copyLift }}
-      >
+      <div className="chn-story__body">
         <div>
           <p className="chn-story__eyebrow">About the campus chapter</p>
           <h2 id="chn-story-title">
@@ -198,7 +180,7 @@ function About() {
           <span><strong>Exodia</strong> · From the CHN photo archive</span>
           <a href="#gallery">View gallery <ArrowUpRight size={15} aria-hidden="true" /></a>
         </div>
-      </motion.div>
+      </div>
     </section>
   )
 }
@@ -488,5 +470,5 @@ function Footer() {
 }
 
 export default function App() {
-  return <div className="site-shell"><Header/><main><Hero/><About/><Learning/><Events/><Gallery/><Team/></main><Footer/></div>
+  return <div className="site-shell"><Header/><main><div className="chapter-opening"><div className="chapter-opening__hero"><Hero/></div><About/></div><Learning/><Events/><Gallery/><Team/></main><Footer/></div>
 }
