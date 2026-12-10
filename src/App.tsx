@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import {
-  ArrowDownRight, ArrowRight, ArrowUpRight, ArrowUp, BookOpen, ChevronLeft, ChevronRight,
+  ArrowRight, ArrowUpRight, ArrowUp, BookOpen, ChevronLeft, ChevronRight,
   Code2, Menu, Network, Pause, Play, Shield, Sparkles, X,
 } from 'lucide-react'
 import { chn, chnImage, chnImageSet, type ChnEvent } from '@/config/chn'
 import { ExeComRope, type ChnPerson } from '@/components/ExeComRope'
+import './styles/chapter-hero.css'
 
 const years = Object.keys(chn.events) as (keyof typeof chn.events)[]
 
@@ -84,29 +85,23 @@ function Header() {
   )
 }
 function Hero() {
-  const reduced = useReducedMotion()
   return (
-    <section className="hero" id="home">
-      <div className="hero-inner">
-        <div className="hero-copy">
-          <div className="hero-eyebrow"><span/> GTech µLearn · Campus chapter</div>
-          <h1>Learn together.<br/><em>Build at Chengannur.</em></h1>
-          <p className="hero-lead">A student-led community at College of Engineering Chengannur. Find a workshop, learn with peers, and turn what you learn into something you can share.</p>
-          <div className="hero-actions">
-            <a className="button button-lime" href={chn.links.discord} target="_blank" rel="noreferrer">Join CHN on Discord <ArrowUpRight size={17}/></a>
-            <a className="hero-secondary" href="#events">Explore events <ArrowDownRight size={16}/></a>
+    <section className="chapter-hero" id="home" aria-labelledby="chapter-hero-title">
+      <div className="chapter-hero__inner">
+        <div className="chapter-hero__copy">
+          <p className="chapter-hero__kicker">μLearn CHN <span aria-hidden="true">/</span> Chengannur</p>
+          <h1 id="chapter-hero-title">Build something <span>together.</span></h1>
+          <p className="chapter-hero__lead">Workshops, learning circles, and projects run by students at College of Engineering Chengannur.</p>
+          <div className="chapter-hero__actions">
+            <a className="chapter-hero__join" href={chn.links.discord} target="_blank" rel="noreferrer">
+              Join CHN on Discord <ArrowUpRight size={17} aria-hidden="true"/>
+            </a>
+            <a className="chapter-hero__workshops" href="#events">Explore workshops</a>
           </div>
         </div>
-        <motion.div className="hero-showcase" aria-hidden="true" initial={reduced ? false : { y: 12 }} animate={{ y: 0 }} transition={{ duration: .55, ease: [0.22, 1, 0.36, 1] }}>
-          <span className="hero-showcase__index">FROM THE CHN ARCHIVE</span>
-          {['Build a Struct', 'Build with AI', 'Exodia 3.0'].map((title, i) => {
-            const poster = chn.events['2025–26'].find(item => item.title === title)!
-            return <figure key={title} className={`showcase-poster showcase-poster--${i + 1}`}>
-              <img src={chnImage(poster.image, 480)} srcSet={chnImageSet(poster.image, [360,480,720])} sizes="(max-width: 640px) 48vw, 245px" alt="" decoding="async" fetchPriority={i === 1 ? 'high' : undefined}/>
-              <figcaption>{title}</figcaption>
-            </figure>
-          })}
-        </motion.div>
+        <div className="chapter-hero__art" aria-hidden="true">
+          <img src="/chn-media/hero-purple-mu.webp" alt="" width={860} height={860} fetchPriority="high" decoding="async" draggable={false}/>
+        </div>
       </div>
     </section>
   )
